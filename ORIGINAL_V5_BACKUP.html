@@ -1,0 +1,2715 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Windows 11 Web Edition v5</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --glass-bg: rgba(243, 243, 243, 0.80);
+      --glass-solid: rgba(249, 249, 249, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.58);
+      --text-primary: #18181b;
+      --text-secondary: #52525b;
+      --hover-bg: rgba(0, 0, 0, 0.06);
+      --active-bg: rgba(0, 0, 0, 0.11);
+      --accent: #0067c0;
+      --accent-soft: rgba(0, 103, 192, 0.16);
+      --window-shadow: 0 24px 54px rgba(0, 0, 0, 0.28), 0 0 1px rgba(0, 0, 0, 0.35);
+      --card-bg: rgba(255, 255, 255, 0.74);
+    }
+
+    .dark-theme {
+      --glass-bg: rgba(30, 30, 34, 0.80);
+      --glass-solid: rgba(26, 26, 30, 0.95);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --text-primary: #f4f4f5;
+      --text-secondary: #a1a1aa;
+      --hover-bg: rgba(255, 255, 255, 0.08);
+      --active-bg: rgba(255, 255, 255, 0.14);
+      --accent: #4cc2ff;
+      --accent-soft: rgba(76, 194, 255, 0.16);
+      --window-shadow: 0 26px 60px rgba(0, 0, 0, 0.62), 0 0 1px rgba(255, 255, 255, 0.18);
+      --card-bg: rgba(44, 44, 50, 0.68);
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      font-family: 'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070d19;
+    }
+
+    .wp-bloom-dark {
+      background: radial-gradient(circle at 50% 45%, #2563eb 0%, #1e3a8a 34%, #0f172a 70%, #050811 100%);
+    }
+    .wp-bloom-light {
+      background: radial-gradient(circle at 52% 48%, #ffffff 0%, #bae6fd 28%, #60a5fa 58%, #1d4ed8 88%, #1e3a8a 100%);
+    }
+    .wp-sunset {
+      background: linear-gradient(135deg, #1e1b4b 0%, #701a75 38%, #e11d48 74%, #f59e0b 100%);
+    }
+    .wp-emerald {
+      background: radial-gradient(circle at 30% 30%, #10b981 0%, #047857 42%, #064e3b 76%, #022c22 100%);
+    }
+    .wp-custom {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .mica-panel {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      color: var(--text-primary);
+    }
+
+    .window-frame {
+      position: absolute;
+      background: var(--glass-solid);
+      backdrop-filter: blur(30px) saturate(155%);
+      -webkit-backdrop-filter: blur(30px) saturate(155%);
+      border: 1px solid var(--glass-border);
+      border-radius: 10px;
+      box-shadow: var(--window-shadow);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.15s ease, transform 0.15s cubic-bezier(0.2, 0.9, 0.3, 1);
+    }
+
+    .window-frame.no-transition {
+      transition: none !important;
+    }
+
+    .window-frame.minimized,
+    .window-frame.wrong-desktop {
+      opacity: 0;
+      transform: scale(0.92) translateY(30px);
+      pointer-events: none !important;
+    }
+
+    .window-frame.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: calc(100vh - 48px) !important;
+      border-radius: 0 !important;
+    }
+
+    .window-frame.snap-left {
+      top: 0 !important;
+      left: 0 !important;
+      width: 50vw !important;
+      height: calc(100vh - 48px) !important;
+      border-radius: 0 !important;
+    }
+
+    .window-frame.snap-right {
+      top: 0 !important;
+      left: 50vw !important;
+      width: 50vw !important;
+      height: calc(100vh - 48px) !important;
+      border-radius: 0 !important;
+    }
+
+    .resize-handle {
+      position: absolute;
+      z-index: 50;
+    }
+    .rh-r { top: 0; right: 0; width: 6px; height: 100%; cursor: ew-resize; }
+    .rh-b { bottom: 0; left: 0; width: 100%; height: 6px; cursor: ns-resize; }
+    .rh-l { top: 0; left: 0; width: 6px; height: 100%; cursor: ew-resize; }
+    .rh-br { bottom: 0; right: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+    .rh-bl { bottom: 0; left: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+
+    .title-bar {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 12px;
+      cursor: default;
+      flex-shrink: 0;
+    }
+
+    .win-ctrl-btn {
+      width: 44px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.12s;
+      color: var(--text-primary);
+      position: relative;
+    }
+    .win-ctrl-btn:hover { background-color: var(--hover-bg); }
+    .win-ctrl-btn.close-btn:hover { background-color: #e81123; color: #ffffff; }
+
+    .snap-popover {
+      display: none;
+      position: absolute;
+      top: 36px;
+      right: 0;
+      width: 190px;
+      padding: 8px;
+      border-radius: 8px;
+      z-index: 9999;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .max-btn-wrapper:hover .snap-popover {
+      display: grid;
+    }
+
+    #snap-ghost {
+      position: fixed;
+      background: var(--accent-soft);
+      border: 2px solid var(--accent);
+      backdrop-filter: blur(8px);
+      border-radius: 10px;
+      z-index: 8500;
+      pointer-events: none;
+      transition: all 0.14s cubic-bezier(0.2, 0.9, 0.3, 1);
+      opacity: 0;
+    }
+
+    .desktop-icon {
+      width: 84px;
+      padding: 8px 4px;
+      border-radius: 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .desktop-icon:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.22);
+    }
+    .desktop-icon.selected {
+      background: rgba(255, 255, 255, 0.26);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+    .desktop-icon span {
+      font-size: 11.5px;
+      line-height: 1.25;
+      color: #ffffff;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      word-break: break-word;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    #taskbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 48px;
+      z-index: 9000;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-bottom: none;
+      border-left: none;
+      border-right: none;
+    }
+
+    .tb-btn {
+      height: 40px;
+      min-width: 40px;
+      padding: 0 7px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: background 0.14s, transform 0.1s;
+      cursor: pointer;
+    }
+    .tb-btn:hover { background: var(--hover-bg); }
+    .tb-btn:active .app-glyph { transform: scale(0.86); }
+    .tb-btn .app-glyph { transition: transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1); }
+    .tb-indicator {
+      position: absolute;
+      bottom: 2px;
+      height: 3px;
+      border-radius: 99px;
+      background: var(--accent);
+      transition: width 0.2s ease, opacity 0.2s ease;
+    }
+
+    .flyout-panel {
+      position: fixed;
+      bottom: 58px;
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      z-index: 9500;
+      transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease;
+    }
+    .flyout-hidden {
+      opacity: 0;
+      transform: translateY(18px) scale(0.98);
+      pointer-events: none;
+    }
+
+    #widgets-drawer {
+      position: fixed;
+      top: 10px;
+      bottom: 58px;
+      left: 10px;
+      width: 360px;
+      max-width: calc(100vw - 20px);
+      border-radius: 14px;
+      z-index: 9400;
+      transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease;
+    }
+    #widgets-drawer.drawer-hidden {
+      opacity: 0;
+      transform: translateX(-110%);
+      pointer-events: none;
+    }
+
+    #brightness-overlay {
+      position: fixed;
+      inset: 0;
+      background: #000;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99998;
+      transition: opacity 0.12s linear;
+    }
+    #nightlight-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 140, 25, 0.24);
+      mix-blend-mode: multiply;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 99997;
+      transition: opacity 0.3s ease;
+    }
+
+    .allow-select, input, textarea { user-select: text !important; }
+    .mono { font-family: 'JetBrains Mono', Consolas, monospace !important; }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(130, 130, 130, 0.35); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(130, 130, 130, 0.55); }
+  </style>
+</head>
+<body class="dark-theme">
+
+  <div id="nightlight-overlay"></div>
+  <div id="brightness-overlay"></div>
+  <div id="snap-ghost"></div>
+
+  <div id="desktop" class="relative w-screen h-screen overflow-hidden wp-bloom-dark transition-all duration-500">
+    <div id="bloom-artwork" class="absolute inset-0 pointer-events-none overflow-hidden flex items-center justify-center">
+      <svg id="bloom-svg" viewBox="0 0 1200 800" class="w-[115%] h-[115%] max-w-none opacity-85 transition-opacity duration-500">
+        <defs>
+          <radialGradient id="petal1" cx="45%" cy="45%" r="55%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.9"/>
+            <stop offset="55%" stop-color="#2563eb" stop-opacity="0.65"/>
+            <stop offset="100%" stop-color="#1e3a8a" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="petal2" cx="55%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#93c5fd" stop-opacity="0.85"/>
+            <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#172554" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#bfdbfe" stop-opacity="0.55"/>
+            <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.35"/>
+            <stop offset="100%" stop-color="#1d4ed8" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+        <path d="M600,140 C790,140 930,290 880,470 C830,650 610,700 440,610 C270,520 310,270 460,190 C510,160 550,140 600,140 Z" fill="url(#petal1)" />
+        <path d="M640,210 C820,240 870,430 750,550 C630,670 420,620 380,460 C340,300 480,180 640,210 Z" fill="url(#petal2)" />
+        <path d="M350,480 C440,260 720,210 860,390 C730,300 500,330 350,480 Z" fill="url(#ribbon)" />
+        <path d="M410,560 C560,640 780,550 850,380 C760,510 560,570 410,560 Z" fill="url(#ribbon)" />
+      </svg>
+    </div>
+
+    <div id="desktop-badge" class="fixed top-3 right-3 z-10 px-2.5 py-1 rounded-full mica-panel text-[11px] font-medium opacity-75 pointer-events-none">
+      Área de Trabalho 1
+    </div>
+
+    <div id="desktop-icons" class="relative z-10 p-3 flex flex-col flex-wrap content-start gap-1.5 h-[calc(100vh-52px)] w-fit"></div>
+    <div id="windows-layer" class="absolute inset-0 pointer-events-none z-20"></div>
+    <div id="context-menu" class="hidden fixed z-[9850] w-60 rounded-lg mica-panel shadow-2xl py-1.5 text-xs"></div>
+
+    <div id="os-modal-backdrop" class="hidden fixed inset-0 z-[9950] bg-black/45 flex items-center justify-center p-4">
+      <div id="os-modal-box" class="mica-panel rounded-xl shadow-2xl w-full max-w-sm p-5 space-y-4"></div>
+    </div>
+
+    <!-- Widgets -->
+    <div id="widgets-drawer" class="drawer-hidden mica-panel p-4 overflow-y-auto flex flex-col gap-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-semibold">Widgets • Brasil</span>
+        <button onclick="toggleWidgets()" class="text-xs px-2 py-1 rounded hover:bg-[var(--hover-bg)]">✕</button>
+      </div>
+      <div class="p-4 rounded-xl bg-gradient-to-br from-sky-500/25 to-blue-700/25 border border-[var(--glass-border)]">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs opacity-75">São Paulo, SP</div>
+            <div class="text-3xl font-bold mt-0.5">26°C</div>
+            <div class="text-xs opacity-80 mt-1">Parcialmente nublado • Máx 28° Mín 19°</div>
+          </div>
+          <span class="text-4xl">⛅</span>
+        </div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold">✅ Tarefas Rápidas</span>
+          <span id="widget-todo-count" class="text-[10px] opacity-65">0 pendentes</span>
+        </div>
+        <div class="flex gap-1.5">
+          <input id="widget-todo-input" type="text" placeholder="Nova tarefa..." onkeydown="if(event.key==='Enter') addWidgetTodo()"
+            class="allow-select flex-1 px-2.5 py-1.5 rounded bg-black/10 dark:bg-white/10 border border-[var(--glass-border)] text-xs focus:outline-none" />
+          <button onclick="addWidgetTodo()" class="px-2.5 py-1.5 rounded bg-[var(--accent)] text-white text-xs font-medium">+</button>
+        </div>
+        <div id="widget-todo-list" class="space-y-1 max-h-36 overflow-y-auto text-xs"></div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] space-y-2">
+        <span class="text-xs font-semibold block">📈 Mercado & Câmbio</span>
+        <div class="flex justify-between text-xs py-1 border-b border-[var(--glass-border)]">
+          <span>Dólar Comercial (USD)</span>
+          <span class="font-semibold text-emerald-400">R$ 5,42 (-0,4%)</span>
+        </div>
+        <div class="flex justify-between text-xs py-1 border-b border-[var(--glass-border)]">
+          <span>Euro (EUR)</span>
+          <span class="font-semibold text-emerald-400">R$ 5,89 (-0,2%)</span>
+        </div>
+        <div class="flex justify-between text-xs py-1">
+          <span>IBOVESPA</span>
+          <span class="font-semibold text-sky-400">131.480 pts (+0,9%)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Menu Iniciar -->
+    <div id="start-menu" class="flyout-panel flyout-hidden mica-panel left-1/2 -translate-x-1/2 w-[94vw] max-w-[610px] overflow-hidden">
+      <div class="p-6 pb-4">
+        <div class="relative mb-5">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm opacity-70">🔍</span>
+          <input id="start-search" type="text" placeholder="Pesquisar aplicativos, arquivos e comandos"
+            class="allow-select w-full pl-10 pr-4 py-2 rounded-full text-sm bg-[var(--card-bg)] border border-[var(--glass-border)] focus:outline-none focus:border-[var(--accent)]"
+            oninput="renderStartMenu(this.value)" />
+        </div>
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span class="text-xs font-semibold tracking-wide">Aplicativos Fixados</span>
+          <div class="flex gap-1.5">
+            <button onclick="openApp('android'); toggleFlyout('start-menu')" class="text-[11px] px-2.5 py-1 rounded bg-emerald-600 text-white font-medium hover:opacity-90">📱 Emulador Android</button>
+            <button onclick="openApp('store'); toggleFlyout('start-menu')" class="text-[11px] px-2.5 py-1 rounded bg-[var(--accent)] text-white font-medium hover:opacity-90">+ Baixar na Windows 11 Web Edition</button>
+          </div>
+        </div>
+        <div id="start-pinned-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2 mb-5 min-h-[140px] max-h-[210px] overflow-y-auto"></div>
+        <div class="flex items-center justify-between mb-2.5 px-1">
+          <span class="text-xs font-semibold tracking-wide">Arquivos Recentes</span>
+        </div>
+        <div id="start-recommended" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5"></div>
+      </div>
+      <div class="px-6 py-3 bg-black/10 dark:bg-black/25 border-t border-[var(--glass-border)] flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-white font-bold text-xs shadow">BR</div>
+          <div>
+            <div class="text-xs font-medium">Usuário Brasil</div>
+            <div class="text-[10px] opacity-65">Windows 11 Web Edition v5</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button onclick="openApp('taskmgr'); toggleFlyout('start-menu')" title="Gerenciador de Tarefas" class="p-2 rounded-md hover:bg-[var(--hover-bg)] text-sm">📊</button>
+          <button onclick="openApp('settings'); toggleFlyout('start-menu')" title="Configurações" class="p-2 rounded-md hover:bg-[var(--hover-bg)] text-sm">⚙️</button>
+          <button onclick="triggerRestartEffect()" title="Reiniciar Sessão" class="p-2 rounded-md hover:bg-[var(--hover-bg)] text-sm">⏻</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Visão de Tarefas -->
+    <div id="taskview-flyout" class="flyout-panel flyout-hidden mica-panel left-1/2 -translate-x-1/2 w-[92vw] max-w-[520px] p-4">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-semibold">Visão de Tarefas — Áreas de Trabalho Virtuais</span>
+        <span class="text-[11px] opacity-65">Clique para alternar</span>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <button id="vd-btn-1" onclick="switchVirtualDesktop(1)" class="p-3 rounded-xl border-2 border-[var(--accent)] bg-[var(--card-bg)] text-left transition">
+          <div class="h-16 rounded-lg wp-bloom-dark mb-2 flex items-center justify-center text-xs text-white font-medium shadow-inner">Desktop 1</div>
+          <div class="text-xs font-semibold">Área de Trabalho 1</div>
+          <div id="vd-count-1" class="text-[10px] opacity-70">0 janelas abertas</div>
+        </button>
+        <button id="vd-btn-2" onclick="switchVirtualDesktop(2)" class="p-3 rounded-xl border-2 border-transparent bg-[var(--card-bg)] text-left transition">
+          <div class="h-16 rounded-lg wp-emerald mb-2 flex items-center justify-center text-xs text-white font-medium shadow-inner">Desktop 2</div>
+          <div class="text-xs font-semibold">Área de Trabalho 2</div>
+          <div id="vd-count-2" class="text-[10px] opacity-70">0 janelas abertas</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- Configurações Rápidas -->
+    <div id="quick-settings" class="flyout-panel flyout-hidden mica-panel right-3 w-[345px] p-4">
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <button id="qs-wifi" onclick="toggleQuickTile('qs-wifi')" class="qs-tile active flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--accent)] text-white transition">
+          <span class="text-sm">📶</span>
+          <span class="text-[11px] font-medium mt-1.5">Wi-Fi 6E</span>
+        </button>
+        <button id="qs-bt" onclick="toggleQuickTile('qs-bt')" class="qs-tile active flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--accent)] text-white transition">
+          <span class="text-sm">ᛒ</span>
+          <span class="text-[11px] font-medium mt-1.5">Bluetooth</span>
+        </button>
+        <button id="qs-night" onclick="toggleNightLight()" class="qs-tile flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--card-bg)] transition">
+          <span class="text-sm">🕯️</span>
+          <span class="text-[11px] font-medium mt-1.5">Luz Noturna</span>
+        </button>
+        <button id="qs-theme" onclick="toggleTheme()" class="flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] transition">
+          <span id="qs-theme-icon" class="text-sm">🌙</span>
+          <span id="qs-theme-label" class="text-[11px] font-medium mt-1.5">Modo Escuro</span>
+        </button>
+        <button onclick="takeScreenshot()" class="flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] transition">
+          <span class="text-sm">📸</span>
+          <span class="text-[11px] font-medium mt-1.5">Capturar Tela</span>
+        </button>
+        <button onclick="openApp('settings'); toggleFlyout('quick-settings')" class="flex flex-col items-start justify-between p-2.5 rounded-lg border border-[var(--glass-border)] bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] transition">
+          <span class="text-sm">⚙️</span>
+          <span class="text-[11px] font-medium mt-1.5">Ajustes</span>
+        </button>
+      </div>
+      <div class="space-y-3.5 px-1 mb-3">
+        <div class="flex items-center gap-3">
+          <span class="text-sm w-5 text-center">☀️</span>
+          <input id="brightness-slider" type="range" min="35" max="100" value="100" oninput="setBrightness(this.value)" class="w-full accent-[var(--accent)] cursor-pointer h-1.5 rounded-lg" />
+          <span id="brightness-val" class="text-[11px] w-8 text-right opacity-75">100%</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span id="vol-icon" class="text-sm w-5 text-center">🔊</span>
+          <input id="volume-slider" type="range" min="0" max="100" value="80" oninput="setVolume(this.value)" class="w-full accent-[var(--accent)] cursor-pointer h-1.5 rounded-lg" />
+          <span id="volume-val" class="text-[11px] w-8 text-right opacity-75">80%</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendário e Notificações -->
+    <div id="calendar-flyout" class="flyout-panel flyout-hidden mica-panel right-3 w-[340px] p-4 max-h-[82vh] flex flex-col gap-3">
+      <div class="pb-3 border-b border-[var(--glass-border)] flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold">Central de Notificações</span>
+          <button onclick="clearNotificationHistory()" class="text-[11px] px-2 py-0.5 rounded bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]">Limpar tudo</button>
+        </div>
+        <div id="notif-history-list" class="max-h-36 overflow-y-auto space-y-1.5 text-xs">
+          <div class="text-[11px] opacity-60 py-2 text-center">Nenhuma notificação recente</div>
+        </div>
+      </div>
+      <div>
+        <div id="cal-full-date" class="text-sm font-semibold mb-2.5 capitalize"></div>
+        <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-medium opacity-60 mb-1">
+          <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
+        </div>
+        <div id="cal-days-grid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
+      </div>
+    </div>
+
+    <!-- Barra de Tarefas -->
+    <div id="taskbar" class="mica-panel">
+      <button onclick="toggleWidgets()" title="Abrir Widgets" class="flex items-center gap-2 px-2.5 py-1 rounded-md hover:bg-[var(--hover-bg)] cursor-pointer transition">
+        <span class="text-lg">⛅</span>
+        <div class="hidden sm:block leading-tight text-left">
+          <div class="text-xs font-semibold">26°C</div>
+          <div class="text-[10px] opacity-70">São Paulo</div>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-1">
+        <button id="btn-start" onclick="toggleFlyout('start-menu')" title="Iniciar" class="tb-btn">
+          <svg class="app-glyph w-5 h-5" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="9" height="9" rx="1.5" fill="#0078D4"/>
+            <rect x="13" y="2" width="9" height="9" rx="1.5" fill="#28A8EA"/>
+            <rect x="2" y="13" width="9" height="9" rx="1.5" fill="#0067B8"/>
+            <rect x="13" y="13" width="9" height="9" rx="1.5" fill="#50E6FF"/>
+          </svg>
+        </button>
+
+        <button onclick="toggleFlyout('start-menu', true)" class="hidden md:flex items-center gap-2 h-8 px-3 mx-0.5 rounded-full bg-[var(--card-bg)] border border-[var(--glass-border)] hover:bg-[var(--hover-bg)] transition text-xs opacity-85">
+          <span>🔍</span>
+          <span class="pr-4">Pesquisar</span>
+        </button>
+
+        <button onclick="toggleFlyout('taskview-flyout')" title="Visão de Tarefas" class="tb-btn">
+          <span class="app-glyph text-base">🗂️</span>
+        </button>
+
+        <div id="taskbar-apps" class="flex items-center gap-1"></div>
+      </div>
+
+      <div class="flex items-center gap-1">
+        <button onclick="toggleFlyout('quick-settings')" title="Configurações Rápidas" class="tb-btn px-2 gap-1.5 text-xs">
+          <span>📶</span>
+          <span id="tray-vol-icon">🔊</span>
+          <span>🔋</span>
+        </button>
+
+        <button onclick="toggleFlyout('calendar-flyout')" title="Data, Hora e Notificações" class="tb-btn px-2.5 flex-col items-end justify-center leading-tight text-[11px]">
+          <span id="tray-time" class="font-medium">12:00</span>
+          <span id="tray-date" class="opacity-80">08/12/2026</span>
+        </button>
+
+        <button onclick="minimizeAllWindows()" title="Mostrar Área de Trabalho" class="w-1.5 h-8 ml-1 border-l border-[var(--glass-border)] hover:bg-[var(--hover-bg)]"></button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-box" class="fixed bottom-14 right-4 z-[9900] flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // SEÇÃO 1: SISTEMA DE ARQUIVOS VIRTUAL (VFS) E CATÁLOGO DE APLICATIVOS
+    // =========================================================================
+    const STORAGE_KEY_VFS = 'win11_web_vfs_v5';
+    const STORAGE_KEY_INSTALLED = 'win11_web_installed_v5';
+    const STORAGE_KEY_TODOS = 'win11_web_todos_v5';
+
+    const DEFAULT_VFS = {
+      'Área de Trabalho': [
+        { name: 'Bem_Vindo.txt', type: 'txt', size: '2 KB', content: 'Bem-vindo ao Windows 11 Web Edition v5!\n\nRecursos disponíveis:\n- Subsistema Android (Emulador)\n- Microsoft Edge com abas e Web Apps\n- Loja Windows 11 Web Edition\n- Terminal PowerShell, Paint, Code Studio e Jogos' },
+        { name: 'Projetos_Web', type: 'folder', size: 'Pasta' }
+      ],
+      'Documentos': [
+        { name: 'Notas_Rapidas.txt', type: 'txt', size: '1 KB', content: 'Lista de tarefas e ideias para o projeto Windows 11 Web Edition v5.' },
+        { name: 'Comandos_Terminal.txt', type: 'txt', size: '1 KB', content: 'Comandos úteis no Terminal:\nhelp, ls, cd, mkdir, touch, cat, open edge, open android, neofetch, matrix' }
+      ],
+      'Imagens': [
+        { name: 'Paisagem_Bloom.svg', type: 'image', size: '14 KB', bg: 'linear-gradient(135deg, #1d4ed8, #38bdf8, #818cf8)', label: 'Bloom Digital' },
+        { name: 'Por_do_Sol_SP.svg', type: 'image', size: '18 KB', bg: 'linear-gradient(135deg, #be123c, #f97316, #facc15)', label: 'Entardecer Paulista' }
+      ],
+      'Músicas': [
+        { name: 'Bossa_LoFi.wav', type: 'audio', size: '3,2 MB', freq: 261.63, label: 'Bossa Lo-Fi Synth' },
+        { name: 'Samba_Chill.wav', type: 'audio', size: '2,8 MB', freq: 329.63, label: 'Samba Chill Beats' }
+      ],
+      'Downloads': [
+        { name: 'Manual_Usuario.txt', type: 'txt', size: '3 KB', content: 'Você pode instalar aplicativos extras pela loja Windows 11 Web Edition ou criar atalhos de sites direto pelo Microsoft Edge.' }
+      ],
+      'Lixeira': []
+    };
+
+    const ALL_APPS = {
+      explorer: { id: 'explorer', title: 'Explorador de Arquivos', icon: '📁', core: true, desktop: true, pinned: true, width: 780, height: 500, desc: 'Gerencie pastas, documentos e mídia.' },
+      edge: { id: 'edge', title: 'Microsoft Edge', icon: '🌐', core: true, desktop: true, pinned: true, width: 920, height: 570, desc: 'Navegador web integrado com abas e Web Apps.' },
+      android: { id: 'android', title: 'Subsistema Android', icon: '📱', core: true, desktop: true, pinned: true, width: 410, height: 620, desc: 'Emulador de smartphone integrado ao Windows 11.' },
+      store: { id: 'store', title: 'Windows 11 Web Edition', icon: '🛍️', core: true, desktop: true, pinned: true, width: 820, height: 530, desc: 'Loja de aplicativos e utilitários do sistema.' },
+      notepad: { id: 'notepad', title: 'Bloco de Notas', icon: '📝', core: true, desktop: true, pinned: true, width: 640, height: 460, desc: 'Editor de texto leve com abas.' },
+      paint: { id: 'paint', title: 'Paint', icon: '🎨', core: true, desktop: false, pinned: true, width: 760, height: 520, desc: 'Desenho e ilustração em canvas.' },
+      photos: { id: 'photos', title: 'Fotos', icon: '🖼️', core: true, desktop: false, pinned: true, width: 680, height: 480, desc: 'Visualizador de imagens.' },
+      terminal: { id: 'terminal', title: 'Terminal', icon: '💻', core: true, desktop: false, pinned: true, width: 680, height: 440, desc: 'Prompt de comando e PowerShell.' },
+      calc: { id: 'calc', title: 'Calculadora', icon: '🧮', core: true, desktop: false, pinned: true, width: 340, height: 490, desc: 'Calculadora padrão com histórico.' },
+      settings: { id: 'settings', title: 'Configurações', icon: '⚙️', core: true, desktop: false, pinned: true, width: 750, height: 510, desc: 'Personalização, temas e sistema.' },
+      taskmgr: { id: 'taskmgr', title: 'Gerenciador de Tarefas', icon: '📊', core: true, desktop: false, pinned: false, width: 640, height: 450, desc: 'Processos e desempenho.' },
+      music: { id: 'music', title: 'Media Player', icon: '🎵', core: false, category: 'Mídia', desktop: false, pinned: false, width: 520, height: 390, desc: 'Sintetizador e reprodutor de áudio.' },
+      codestudio: { id: 'codestudio', title: 'Code Studio', icon: '⚡', core: false, category: 'Desenvolvimento', desktop: false, pinned: false, width: 820, height: 520, desc: 'Editor HTML/JS com preview ao vivo.' },
+      snake: { id: 'snake', title: 'Snake Neon', icon: '🐍', core: false, category: 'Jogos', desktop: false, pinned: false, width: 440, height: 500, desc: 'Clássico jogo da cobrinha.' },
+      tetris: { id: 'tetris', title: 'Blocos Neon', icon: '🧱', core: false, category: 'Jogos', desktop: false, pinned: false, width: 430, height: 520, desc: 'Quebra-cabeça de blocos.' },
+      mines: { id: 'mines', title: 'Campo Minado', icon: '💣', core: false, category: 'Jogos', desktop: false, pinned: false, width: 420, height: 480, desc: 'Lógica e estratégia.' },
+      converter: { id: 'converter', title: 'Conversor Pro', icon: '📐', core: false, category: 'Utilitários', desktop: false, pinned: false, width: 460, height: 420, desc: 'Conversor de unidades e moedas.' }
+    };
+
+    // Loja comunitária: o endereço da API será configurado quando o servidor estiver pronto.
+    let COMMUNITY_API_BASE = 'https://loja.wispbyte.app';
+    try { localStorage.setItem('w11we_store_api', COMMUNITY_API_BASE); } catch (e) {}
+    const COMMUNITY_TOKEN_KEY = 'w11we_store_token';
+    const COMMUNITY_USER_KEY = 'w11we_store_user';
+    let communityApps = [];
+    let communityUser = (() => { try { return JSON.parse(localStorage.getItem(COMMUNITY_USER_KEY) || 'null'); } catch (_) { return null; } })();
+
+    function communityApiUrl(path) {
+      if (!COMMUNITY_API_BASE) throw new Error('O servidor da loja ainda não foi conectado.');
+      return COMMUNITY_API_BASE.replace(/\/$/, '') + path;
+    }
+
+    async function communityRequest(path, options = {}) {
+      const headers = { ...(options.headers || {}) };
+      const token = localStorage.getItem(COMMUNITY_TOKEN_KEY);
+      if (token) headers.Authorization = 'Bearer ' + token;
+      if (options.body && !(options.body instanceof FormData)) headers['Content-Type'] = 'application/json';
+      const response = await fetch(communityApiUrl(path), { ...options, headers });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.detail || data.message || 'Não foi possível concluir a solicitação.');
+      return data;
+    }
+
+    function escapeStoreText(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function registerCommunityApp(app) {
+      if (!app || app.id == null) return '';
+      const id = 'community_' + String(app.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+      ALL_APPS[id] = {
+        id,
+        title: app.name || app.title || 'Aplicativo da comunidade',
+        icon: app.icon || '🌐',
+        core: false,
+        category: app.category || 'Comunidade',
+        width: 900,
+        height: 620,
+        desc: app.description || app.desc || 'Aplicativo publicado pela comunidade.',
+        community: true,
+        appUrl: app.url || app.launch_url || ''
+      };
+      return id;
+    }
+
+    function openCommunityApp(app) {
+      const id = registerCommunityApp(app);
+      if (!id) return;
+      if (!installedApps.includes(id)) {
+        installedApps.push(id);
+        saveInstalledApps();
+      }
+      communityApps = communityApps.map(a => String(a.id) === String(app.id) ? app : a);
+      renderStartMenu();
+      openApp(id);
+    }
+
+    function buildCommunityApp(win, body) {
+      const cfg = ALL_APPS[win.appId] || {};
+      const url = cfg.appUrl || '';
+      body.classList.add('min-h-0');
+      body.innerHTML = url
+        ? `<div class="shrink-0 px-3 py-2 text-[11px] border-b border-[var(--glass-border)] bg-amber-500/10">Aplicativo da comunidade • execução isolada</div><iframe title="${escapeStoreText(cfg.title)}" src="${escapeStoreText(url)}" loading="eager" sandbox="allow-scripts allow-forms allow-pointer-lock allow-same-origin" allow="geolocation" referrerpolicy="no-referrer" class="block w-full flex-1 min-h-0 min-w-0 border-0 bg-white" style="height:0; min-height:0; flex:1 1 0%; width:100%; display:block;"></iframe>`
+        : `<div class="p-6 text-center text-xs opacity-70">Este aplicativo ainda não possui um endereço de execução válido. Atualize o catálogo da loja.</div>`;
+    }
+
+    let VFS = loadVFS();
+    let installedApps = loadInstalledApps();
+    let widgetTodos = loadTodos();
+    let windows = [];
+    let zCounter = 100;
+    let activeDesktop = 1;
+    let notifHistory = [];
+    let audioCtx = null;
+    let masterVolume = 0.8;
+
+    function loadVFS() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_VFS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_VFS));
+    }
+
+    function saveVFS() {
+      try { localStorage.setItem(STORAGE_KEY_VFS, JSON.stringify(VFS)); } catch (e) {}
+      renderDesktopIcons();
+      renderStartMenu();
+    }
+
+    function loadInstalledApps() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_INSTALLED);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [];
+    }
+
+    function saveInstalledApps() {
+      try { localStorage.setItem(STORAGE_KEY_INSTALLED, JSON.stringify(installedApps)); } catch (e) {}
+      renderStartMenu();
+      renderTaskbar();
+    }
+
+    function loadTodos() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_TODOS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [{ text: 'Explorar o Windows 11 Web Edition v5', done: false }];
+    }
+
+    function saveTodos() {
+      try { localStorage.setItem(STORAGE_KEY_TODOS, JSON.stringify(widgetTodos)); } catch (e) {}
+      renderWidgetTodos();
+    }
+
+    function isAppAvailable(appId) {
+      const app = ALL_APPS[appId];
+      if (!app) return false;
+      return app.core || installedApps.includes(appId);
+    }
+
+    // =========================================================================
+    // SEÇÃO 2: NOTIFICAÇÕES E MODAIS DO SISTEMA
+    // =========================================================================
+    function notify(msg, icon = '🔔') {
+      notifHistory.unshift({
+        msg,
+        icon,
+        time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+      });
+      renderNotificationHistory();
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      el.className = 'mica-panel px-3.5 py-2.5 rounded-lg shadow-xl text-xs flex items-center gap-2.5 max-w-xs transition-opacity duration-300';
+      el.innerHTML = `<span class="text-base">${icon}</span><span>${msg}</span>`;
+      box.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    function renderNotificationHistory() {
+      const list = document.getElementById('notif-history-list');
+      if (!list) return;
+      if (!notifHistory.length) {
+        list.innerHTML = '<div class="text-[11px] opacity-60 py-2 text-center">Nenhuma notificação recente</div>';
+        return;
+      }
+      list.innerHTML = notifHistory.slice(0, 10).map(n => `
+        <div class="p-2 rounded bg-[var(--card-bg)] border border-[var(--glass-border)] flex items-start gap-2">
+          <span>${n.icon}</span>
+          <div class="flex-1 min-w-0">
+            <div class="leading-snug">${n.msg}</div>
+            <div class="text-[10px] opacity-60 mt-0.5">${n.time}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearNotificationHistory() {
+      notifHistory = [];
+      renderNotificationHistory();
+    }
+
+    function closeOsModal() {
+      document.getElementById('os-modal-backdrop').classList.add('hidden');
+    }
+
+    function openOsModal({ title, placeholder = '', defaultValue = '', infoText = '', confirmText = 'Confirmar', onConfirm }) {
+      const backdrop = document.getElementById('os-modal-backdrop');
+      const box = document.getElementById('os-modal-box');
+      backdrop.classList.remove('hidden');
+
+      box.innerHTML = `
+        <div class="text-sm font-semibold">${title}</div>
+        ${infoText ? `<div class="text-xs opacity-80 leading-relaxed whitespace-pre-line">${infoText}</div>` : ''}
+        ${placeholder ? `<input id="os-modal-input" type="text" value="${defaultValue}" placeholder="${placeholder}" class="allow-select w-full px-3 py-2 rounded-lg bg-black/10 dark:bg-white/10 border border-[var(--glass-border)] text-xs focus:outline-none focus:border-[var(--accent)]" />` : ''}
+        <div class="flex justify-end gap-2 pt-1">
+          <button id="os-modal-cancel" class="px-3 py-1.5 rounded-lg bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] text-xs">Cancelar</button>
+          <button id="os-modal-ok" class="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium">${confirmText}</button>
+        </div>
+      `;
+
+      const input = document.getElementById('os-modal-input');
+      if (input) {
+        input.focus();
+        input.select();
+        input.onkeydown = (e) => {
+          if (e.key === 'Enter') document.getElementById('os-modal-ok').click();
+          if (e.key === 'Escape') closeOsModal();
+        };
+      }
+
+      document.getElementById('os-modal-cancel').onclick = closeOsModal;
+      document.getElementById('os-modal-ok').onclick = () => {
+        const val = input ? input.value.trim() : true;
+        closeOsModal();
+        if (onConfirm) onConfirm(val);
+      };
+    }
+
+    // =========================================================================
+    // SEÇÃO 3: GERENCIADOR DE JANELAS (WINDOW MANAGER)
+    // =========================================================================
+    function openApp(appId, payload = null) {
+      const cfg = ALL_APPS[appId];
+      if (!cfg) return;
+
+      if (!isAppAvailable(appId)) {
+        notify(`Instale "${cfg.title}" pela loja Windows 11 Web Edition.`, '🛍️');
+        openApp('store', { highlight: appId });
+        return;
+      }
+
+      const singleInstance = ['settings', 'taskmgr', 'store', 'android'];
+      if (singleInstance.includes(appId)) {
+        const existing = windows.find(w => w.appId === appId && !w.closed);
+        if (existing) {
+          existing.desktop = activeDesktop;
+          existing.minimized = false;
+          if (payload) {
+            existing.payload = payload;
+            renderAppContent(existing);
+          }
+          focusWindow(existing.id);
+          updateVirtualDesktopCounts();
+          return;
+        }
+      }
+
+      const offset = (windows.filter(w => !w.closed).length % 6) * 24;
+      const win = {
+        id: 'win_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+        appId,
+        title: cfg.title,
+        icon: cfg.icon,
+        x: Math.min(90 + offset, Math.max(12, window.innerWidth - cfg.width - 20)),
+        y: Math.min(42 + offset, Math.max(12, window.innerHeight - cfg.height - 64)),
+        width: Math.min(cfg.width, window.innerWidth - 16),
+        height: Math.min(cfg.height, window.innerHeight - 64),
+        minimized: false,
+        snapMode: 'normal',
+        desktop: activeDesktop,
+        payload,
+        closed: false
+      };
+
+      windows.push(win);
+      mountWindowDOM(win);
+      focusWindow(win.id);
+      renderTaskbar();
+      updateVirtualDesktopCounts();
+    }
+
+    function mountWindowDOM(win) {
+      const layer = document.getElementById('windows-layer');
+      const el = document.createElement('div');
+      el.id = win.id;
+      el.className = 'window-frame pointer-events-auto';
+      el.style.left = win.x + 'px';
+      el.style.top = win.y + 'px';
+      el.style.width = win.width + 'px';
+      el.style.height = win.height + 'px';
+      el.style.zIndex = ++zCounter;
+
+      el.innerHTML = `
+        <div class="title-bar" ondblclick="toggleMaximizeWindow('${win.id}')">
+          <div class="flex items-center gap-2 min-w-0 pointer-events-none">
+            <span class="text-sm">${win.icon}</span>
+            <span id="${win.id}-title" class="text-xs font-medium truncate">${win.title}</span>
+          </div>
+          <div class="flex items-center h-full">
+            <button onclick="minimizeWindow('${win.id}')" title="Minimizar" class="win-ctrl-btn text-xs">─</button>
+            <div class="max-btn-wrapper relative h-full">
+              <button onclick="toggleMaximizeWindow('${win.id}')" title="Maximizar" class="win-ctrl-btn text-xs">▢</button>
+              <div class="snap-popover mica-panel grid-cols-2 gap-1.5">
+                <button onclick="setWindowSnap('${win.id}', 'snap-left')" class="p-1.5 rounded bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-white text-[10px] text-center">◧ Esquerda</button>
+                <button onclick="setWindowSnap('${win.id}', 'snap-right')" class="p-1.5 rounded bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-white text-[10px] text-center">◨ Direita</button>
+                <button onclick="setWindowSnap('${win.id}', 'maximized')" class="p-1.5 rounded bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-white text-[10px] text-center">⬜ Cheia</button>
+                <button onclick="setWindowSnap('${win.id}', 'normal')" class="p-1.5 rounded bg-[var(--card-bg)] hover:bg-[var(--accent)] hover:text-white text-[10px] text-center">🗗 Normal</button>
+              </div>
+            </div>
+            <button onclick="closeWindow('${win.id}')" title="Fechar" class="win-ctrl-btn close-btn text-xs">✕</button>
+          </div>
+        </div>
+        <div id="${win.id}-body" class="flex-1 overflow-hidden flex flex-col relative"></div>
+        <div class="resize-handle rh-r" data-dir="r"></div>
+        <div class="resize-handle rh-b" data-dir="b"></div>
+        <div class="resize-handle rh-l" data-dir="l"></div>
+        <div class="resize-handle rh-br" data-dir="br"></div>
+        <div class="resize-handle rh-bl" data-dir="bl"></div>
+      `;
+
+      el.addEventListener('mousedown', () => focusWindow(win.id));
+      layer.appendChild(el);
+
+      setupWindowDragAndSnap(win.id);
+      setupWindowResize(win.id);
+      renderAppContent(win);
+    }
+
+    function setWindowSnap(winId, mode) {
+      const win = windows.find(w => w.id === winId);
+      const el = document.getElementById(winId);
+      if (!win || !el) return;
+
+      el.classList.remove('maximized', 'snap-left', 'snap-right');
+      win.snapMode = mode;
+
+      if (mode === 'maximized') el.classList.add('maximized');
+      else if (mode === 'snap-left') el.classList.add('snap-left');
+      else if (mode === 'snap-right') el.classList.add('snap-right');
+      else {
+        el.style.left = win.x + 'px';
+        el.style.top = win.y + 'px';
+        el.style.width = win.width + 'px';
+        el.style.height = win.height + 'px';
+      }
+      focusWindow(winId);
+    }
+
+    function toggleMaximizeWindow(winId) {
+      const win = windows.find(w => w.id === winId);
+      if (!win) return;
+      setWindowSnap(winId, win.snapMode === 'maximized' ? 'normal' : 'maximized');
+    }
+
+    function setupWindowDragAndSnap(winId) {
+      const el = document.getElementById(winId);
+      const bar = el.querySelector('.title-bar');
+      const ghost = document.getElementById('snap-ghost');
+      let dragging = false;
+      let startX = 0, startY = 0, origX = 0, origY = 0;
+      let pendingSnap = null;
+
+      bar.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        const win = windows.find(w => w.id === winId);
+        if (!win) return;
+
+        dragging = true;
+        el.classList.add('no-transition');
+
+        if (win.snapMode !== 'normal') {
+          win.x = Math.max(10, e.clientX - win.width / 2);
+          win.y = Math.max(0, e.clientY - 16);
+          setWindowSnap(winId, 'normal');
+        }
+
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = win.x;
+        origY = win.y;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!dragging) return;
+        const win = windows.find(w => w.id === winId);
+        if (!win) return;
+
+        win.x = origX + (e.clientX - startX);
+        win.y = Math.max(0, Math.min(window.innerHeight - 60, origY + (e.clientY - startY)));
+        el.style.left = win.x + 'px';
+        el.style.top = win.y + 'px';
+
+        if (e.clientX <= 14) {
+          pendingSnap = 'snap-left';
+          ghost.style.opacity = '1';
+          ghost.style.left = '6px';
+          ghost.style.top = '6px';
+          ghost.style.width = 'calc(50vw - 10px)';
+          ghost.style.height = 'calc(100vh - 60px)';
+        } else if (e.clientX >= window.innerWidth - 14) {
+          pendingSnap = 'snap-right';
+          ghost.style.opacity = '1';
+          ghost.style.left = 'calc(50vw + 4px)';
+          ghost.style.top = '6px';
+          ghost.style.width = 'calc(50vw - 10px)';
+          ghost.style.height = 'calc(100vh - 60px)';
+        } else if (e.clientY <= 10) {
+          pendingSnap = 'maximized';
+          ghost.style.opacity = '1';
+          ghost.style.left = '6px';
+          ghost.style.top = '6px';
+          ghost.style.width = 'calc(100vw - 12px)';
+          ghost.style.height = 'calc(100vh - 60px)';
+        } else {
+          pendingSnap = null;
+          ghost.style.opacity = '0';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('no-transition');
+        ghost.style.opacity = '0';
+        if (pendingSnap) {
+          setWindowSnap(winId, pendingSnap);
+          pendingSnap = null;
+        }
+      });
+    }
+
+    function setupWindowResize(winId) {
+      const el = document.getElementById(winId);
+      const handles = el.querySelectorAll('.resize-handle');
+      let activeDir = null;
+      let startX = 0, startY = 0, startW = 0, startH = 0, startL = 0;
+
+      handles.forEach(h => {
+        h.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          const win = windows.find(w => w.id === winId);
+          if (!win || win.snapMode !== 'normal') return;
+          activeDir = h.dataset.dir;
+          startX = e.clientX;
+          startY = e.clientY;
+          startW = win.width;
+          startH = win.height;
+          startL = win.x;
+          el.classList.add('no-transition');
+        });
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!activeDir) return;
+        const win = windows.find(w => w.id === winId);
+        if (!win) return;
+
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        if (activeDir.includes('r')) {
+          win.width = Math.max(300, startW + dx);
+          el.style.width = win.width + 'px';
+        }
+        if (activeDir.includes('b')) {
+          win.height = Math.max(220, startH + dy);
+          el.style.height = win.height + 'px';
+        }
+        if (activeDir.includes('l')) {
+          const nextW = Math.max(300, startW - dx);
+          win.x = startL + (startW - nextW);
+          win.width = nextW;
+          el.style.left = win.x + 'px';
+          el.style.width = win.width + 'px';
+        }
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!activeDir) return;
+        activeDir = null;
+        el.classList.remove('no-transition');
+      });
+    }
+
+    function focusWindow(winId) {
+      const win = windows.find(w => w.id === winId);
+      const el = document.getElementById(winId);
+      if (!win || !el) return;
+      win.minimized = false;
+      el.classList.remove('minimized');
+      el.style.zIndex = ++zCounter;
+      renderTaskbar();
+    }
+
+    function minimizeWindow(winId) {
+      const win = windows.find(w => w.id === winId);
+      const el = document.getElementById(winId);
+      if (!win || !el) return;
+      win.minimized = true;
+      el.classList.add('minimized');
+      renderTaskbar();
+    }
+
+    function minimizeAllWindows() {
+      windows.forEach(w => {
+        if (!w.closed && w.desktop === activeDesktop) minimizeWindow(w.id);
+      });
+    }
+
+    function closeWindow(winId) {
+      const win = windows.find(w => w.id === winId);
+      const el = document.getElementById(winId);
+      if (win) win.closed = true;
+      if (el) el.remove();
+      renderTaskbar();
+      updateVirtualDesktopCounts();
+    }
+
+    function switchVirtualDesktop(deskNum) {
+      activeDesktop = deskNum;
+      document.getElementById('desktop-badge').textContent = `Área de Trabalho ${deskNum}`;
+      document.getElementById('vd-btn-1').classList.toggle('border-[var(--accent)]', deskNum === 1);
+      document.getElementById('vd-btn-1').classList.toggle('border-transparent', deskNum !== 1);
+      document.getElementById('vd-btn-2').classList.toggle('border-[var(--accent)]', deskNum === 2);
+      document.getElementById('vd-btn-2').classList.toggle('border-transparent', deskNum !== 2);
+
+      windows.forEach(w => {
+        if (w.closed) return;
+        const el = document.getElementById(w.id);
+        if (!el) return;
+        el.classList.toggle('wrong-desktop', w.desktop !== activeDesktop);
+      });
+
+      renderTaskbar();
+      closeAllFlyouts();
+    }
+
+    function updateVirtualDesktopCounts() {
+      const c1 = windows.filter(w => !w.closed && w.desktop === 1).length;
+      const c2 = windows.filter(w => !w.closed && w.desktop === 2).length;
+      const e1 = document.getElementById('vd-count-1');
+      const e2 = document.getElementById('vd-count-2');
+      if (e1) e1.textContent = `${c1} janela(s) aberta(s)`;
+      if (e2) e2.textContent = `${c2} janela(s) aberta(s)`;
+    }
+
+    // =========================================================================
+    // SEÇÃO 4: ÁREA DE TRABALHO, MENU INICIAR, BARRA DE TAREFAS E CONTEXTO
+    // =========================================================================
+    function renderDesktopIcons() {
+      const container = document.getElementById('desktop-icons');
+      if (!container) return;
+      container.innerHTML = '';
+
+      const trashIcon = document.createElement('div');
+      trashIcon.className = 'desktop-icon';
+      const trashCount = (VFS['Lixeira'] || []).length;
+      trashIcon.innerHTML = `<div class="text-3xl">${trashCount ? '🗑️' : '♻️'}</div><span>Lixeira</span>`;
+      trashIcon.onclick = (e) => { e.stopPropagation(); selectIcon(trashIcon); };
+      trashIcon.ondblclick = () => openApp('explorer', { folder: 'Lixeira' });
+      container.appendChild(trashIcon);
+
+      Object.values(ALL_APPS).filter(a => a.desktop && isAppAvailable(a.id)).forEach(app => {
+        const div = document.createElement('div');
+        div.className = 'desktop-icon';
+        div.innerHTML = `<div class="text-3xl">${app.icon}</div><span>${app.title}</span>`;
+        div.onclick = (e) => { e.stopPropagation(); selectIcon(div); };
+        div.ondblclick = () => openApp(app.id);
+        container.appendChild(div);
+      });
+
+      (VFS['Área de Trabalho'] || []).forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'desktop-icon';
+        const iconGlyph = item.type === 'folder' ? '📁' : (item.type === 'webapp' ? '🌐' : '📄');
+        div.innerHTML = `<div class="text-3xl">${iconGlyph}</div><span>${item.name}</span>`;
+        div.onclick = (e) => { e.stopPropagation(); selectIcon(div); };
+        div.ondblclick = () => openVfsItem(item, 'Área de Trabalho');
+        div.oncontextmenu = (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          showContextMenu(e.clientX, e.clientY, [
+            { label: '📂 Abrir', action: () => openVfsItem(item, 'Área de Trabalho') },
+            { label: '✏️ Renomear', action: () => promptRenameItem('Área de Trabalho', item.name) },
+            { label: '🗑️ Mover para Lixeira', action: () => moveToTrash('Área de Trabalho', item.name) }
+          ]);
+        };
+        container.appendChild(div);
+      });
+    }
+
+    function selectIcon(el) {
+      document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function showContextMenu(x, y, items) {
+      const menu = document.getElementById('context-menu');
+      menu.innerHTML = items.map((it, idx) => `
+        <button data-idx="${idx}" class="w-full text-left px-3.5 py-2 hover:bg-[var(--hover-bg)] flex items-center gap-2 transition">
+          ${it.label}
+        </button>
+      `).join('');
+
+      menu.classList.remove('hidden');
+      const rect = menu.getBoundingClientRect();
+      menu.style.left = Math.min(x, window.innerWidth - rect.width - 10) + 'px';
+      menu.style.top = Math.min(y, window.innerHeight - rect.height - 56) + 'px';
+
+      menu.querySelectorAll('button').forEach(btn => {
+        btn.onclick = () => {
+          menu.classList.add('hidden');
+          const idx = Number(btn.dataset.idx);
+          if (items[idx] && items[idx].action) items[idx].action();
+        };
+      });
+    }
+
+    function renderStartMenu(filter = '') {
+      const grid = document.getElementById('start-pinned-grid');
+      const rec = document.getElementById('start-recommended');
+      if (!grid || !rec) return;
+
+      const q = filter.trim().toLowerCase();
+      const availableApps = Object.values(ALL_APPS).filter(a => isAppAvailable(a.id));
+      const filtered = q ? availableApps.filter(a => a.title.toLowerCase().includes(q) || a.desc.toLowerCase().includes(q)) : availableApps;
+
+      grid.innerHTML = filtered.map(app => `
+        <button onclick="openApp('${String(app.id).replace(/[^a-zA-Z0-9_-]/g, '_')}'); toggleFlyout('start-menu')" class="p-2.5 rounded-lg hover:bg-[var(--hover-bg)] flex flex-col items-center gap-1.5 text-center transition">
+          <span class="text-2xl">${escapeStoreText(app.icon)}</span>
+          <span class="text-[11px] leading-tight line-clamp-2">${escapeStoreText(app.title)}</span>
+        </button>
+      `).join('') || '<div class="col-span-full text-center text-xs opacity-60 py-6">Nenhum aplicativo encontrado</div>';
+
+      const recentFiles = [];
+      ['Documentos', 'Área de Trabalho', 'Downloads'].forEach(folder => {
+        (VFS[folder] || []).forEach(item => {
+          if (item.type !== 'folder') recentFiles.push({ item, folder });
+        });
+      });
+
+      rec.innerHTML = recentFiles.slice(0, 4).map(({ item, folder }) => `
+        <button onclick="openVfsItemByName('${folder}', '${item.name}'); toggleFlyout('start-menu')" class="p-2 rounded-lg hover:bg-[var(--hover-bg)] flex items-center gap-2.5 text-left transition">
+          <span class="text-lg">📄</span>
+          <div class="min-w-0">
+            <div class="text-xs font-medium truncate">${item.name}</div>
+            <div class="text-[10px] opacity-65">Em ${folder}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderTaskbar() {
+      const container = document.getElementById('taskbar-apps');
+      if (!container) return;
+
+      const openInCurrent = windows.filter(w => !w.closed && w.desktop === activeDesktop);
+      const pinnedIds = Object.values(ALL_APPS).filter(a => a.pinned && isAppAvailable(a.id)).map(a => a.id);
+      const allIds = [...new Set([...pinnedIds, ...openInCurrent.map(w => w.appId)])];
+
+      container.innerHTML = allIds.map(appId => {
+        const app = ALL_APPS[appId];
+        if (!app) return '';
+        const appWins = openInCurrent.filter(w => w.appId === appId);
+        const isOpen = appWins.length > 0;
+        const isVisible = appWins.some(w => !w.minimized);
+        return `
+          <button onclick="handleTaskbarAppClick('${appId}')" title="${app.title}" class="tb-btn">
+            <span class="app-glyph text-lg">${app.icon}</span>
+            ${isOpen ? `<span class="tb-indicator ${isVisible ? 'w-4' : 'w-1.5 opacity-65'}"></span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function handleTaskbarAppClick(appId) {
+      const appWins = windows.filter(w => !w.closed && w.desktop === activeDesktop && w.appId === appId);
+      if (!appWins.length) {
+        openApp(appId);
+        return;
+      }
+      const target = appWins[appWins.length - 1];
+      if (target.minimized) focusWindow(target.id);
+      else minimizeWindow(target.id);
+    }
+
+    // =========================================================================
+    // SEÇÃO 5: OPERAÇÕES DE ARQUIVOS E PASTAS
+    // =========================================================================
+    function openVfsItem(item, folder) {
+      if (item.type === 'folder') {
+        openApp('explorer', { folder: VFS[item.name] ? item.name : folder });
+      } else if (item.type === 'txt') {
+        openApp('notepad', { file: item, folder });
+      } else if (item.type === 'image') {
+        openApp('photos', { file: item, folder });
+      } else if (item.type === 'audio') {
+        if (!isAppAvailable('music')) {
+          installedApps.push('music');
+          saveInstalledApps();
+        }
+        openApp('music', { file: item });
+      } else if (item.type === 'webapp') {
+        openApp('edge', { url: item.url });
+      }
+    }
+
+    function openVfsItemByName(folder, name) {
+      const item = (VFS[folder] || []).find(i => i.name === name);
+      if (item) openVfsItem(item, folder);
+    }
+
+    function createFolderIn(folder, onDone) {
+      openOsModal({
+        title: 'Nova Pasta',
+        placeholder: 'Nome da pasta...',
+        defaultValue: 'Nova_Pasta',
+        confirmText: 'Criar',
+        onConfirm: (name) => {
+          if (!name) return;
+          VFS[folder] = VFS[folder] || [];
+          VFS[folder].push({ name, type: 'folder', size: 'Pasta' });
+          saveVFS();
+          notify(`Pasta "${name}" criada em ${folder}.`, '📁');
+          if (onDone) onDone();
+        }
+      });
+    }
+
+    function createTextFileIn(folder, onDone) {
+      openOsModal({
+        title: 'Novo Documento de Texto',
+        placeholder: 'Nome do arquivo...',
+        defaultValue: 'Documento.txt',
+        confirmText: 'Criar',
+        onConfirm: (rawName) => {
+          if (!rawName) return;
+          const name = rawName.endsWith('.txt') ? rawName : rawName + '.txt';
+          VFS[folder] = VFS[folder] || [];
+          VFS[folder].push({ name, type: 'txt', size: '1 KB', content: '' });
+          saveVFS();
+          notify(`Arquivo "${name}" criado.`, '📝');
+          if (onDone) onDone();
+        }
+      });
+    }
+
+    function promptRenameItem(folder, oldName, onDone) {
+      openOsModal({
+        title: 'Renomear Item',
+        placeholder: 'Novo nome...',
+        defaultValue: oldName,
+        confirmText: 'Renomear',
+        onConfirm: (newName) => {
+          if (!newName || newName === oldName) return;
+          const item = (VFS[folder] || []).find(i => i.name === oldName);
+          if (item) {
+            item.name = newName;
+            saveVFS();
+            notify(`Renomeado para "${newName}".`, '✏️');
+            if (onDone) onDone();
+          }
+        }
+      });
+    }
+
+    function moveToTrash(folder, name, onDone) {
+      const list = VFS[folder] || [];
+      const idx = list.findIndex(i => i.name === name);
+      if (idx === -1) return;
+      const [removed] = list.splice(idx, 1);
+      if (folder !== 'Lixeira') {
+        removed.originFolder = folder;
+        VFS['Lixeira'].push(removed);
+        notify(`"${name}" movido para a Lixeira.`, '🗑️');
+      } else {
+        notify(`"${name}" excluído permanentemente.`, '❌');
+      }
+      saveVFS();
+      if (onDone) onDone();
+    }
+
+    // =========================================================================
+    // SEÇÃO 6: CONSTRUTORES DOS APLICATIVOS INTEGRADOS
+    // =========================================================================
+    function renderAppContent(win) {
+      const body = document.getElementById(win.id + '-body');
+      if (!body) return;
+
+      const builders = {
+        explorer: buildExplorer,
+        notepad: buildNotepad,
+        paint: buildPaint,
+        photos: buildPhotos,
+        store: buildStore,
+        edge: buildEdge,
+        android: buildAndroidEmulator,
+        terminal: buildTerminal,
+        calc: buildCalculator,
+        settings: buildSettings,
+        taskmgr: buildTaskManager,
+        music: buildMusicPlayer,
+        codestudio: buildCodeStudio,
+        snake: buildSnakeGame,
+        tetris: buildTetrisGame,
+        mines: buildMinesweeperGame,
+        converter: buildConverterApp
+      };
+
+      const fn = builders[win.appId];
+      if (fn) fn(win, body);
+      else if (ALL_APPS[win.appId] && ALL_APPS[win.appId].community) buildCommunityApp(win, body);
+    }
+
+    function buildExplorer(win, body) {
+      let currentFolder = (win.payload && win.payload.folder) || 'Área de Trabalho';
+      let searchQuery = '';
+
+      function render() {
+        const items = (VFS[currentFolder] || []).filter(it => it.name.toLowerCase().includes(searchQuery.toLowerCase()));
+        body.innerHTML = `
+          <div class="flex items-center gap-2 px-3 py-2 border-b border-[var(--glass-border)] bg-black/5 text-xs">
+            <button id="${win.id}-newfolder" class="px-2.5 py-1 rounded bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]">+ Nova Pasta</button>
+            <button id="${win.id}-newfile" class="px-2.5 py-1 rounded bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]">+ Novo Texto</button>
+            ${currentFolder === 'Lixeira' ? `<button id="${win.id}-emptytrash" class="px-2.5 py-1 rounded bg-rose-600 text-white">Esvaziar Lixeira</button>` : ''}
+            <div class="flex-1"></div>
+            <input id="${win.id}-search" type="text" value="${searchQuery}" placeholder="Pesquisar em ${currentFolder}..."
+              class="allow-select px-2.5 py-1 rounded bg-[var(--card-bg)] border border-[var(--glass-border)] w-44 focus:outline-none" />
+          </div>
+          <div class="flex flex-1 overflow-hidden">
+            <div class="w-44 border-r border-[var(--glass-border)] p-2 space-y-1 text-xs bg-black/5">
+              ${Object.keys(VFS).map(f => `
+                <button data-folder="${f}" class="w-full text-left px-2.5 py-1.5 rounded-md flex items-center gap-2 ${f === currentFolder ? 'bg-[var(--accent)] text-white font-medium' : 'hover:bg-[var(--hover-bg)]'}">
+                  <span>${f === 'Lixeira' ? '🗑️' : '📁'}</span>
+                  <span class="truncate">${f}</span>
+                </button>
+              `).join('')}
+            </div>
+            <div class="flex-1 p-4 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-3 content-start">
+              ${items.map(it => {
+                const icon = it.type === 'folder' ? '📁' : (it.type === 'image' ? '🖼️' : (it.type === 'audio' ? '🎵' : (it.type === 'webapp' ? '🌐' : '📄')));
+                return `
+                  <div data-item="${it.name}" class="p-3 rounded-xl bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--glass-border)] flex flex-col items-center text-center gap-1.5 cursor-pointer group relative">
+                    <span class="text-3xl">${icon}</span>
+                    <span class="text-xs font-medium break-all line-clamp-2">${it.name}</span>
+                    <span class="text-[10px] opacity-60">${it.size || ''}</span>
+                    <button data-del="${it.name}" title="Excluir" class="hidden group-hover:block absolute top-1.5 right-1.5 text-[10px] px-1.5 py-0.5 rounded bg-rose-600 text-white">✕</button>
+                  </div>
+                `;
+              }).join('') || '<div class="col-span-full text-center text-xs opacity-60 py-10">Esta pasta está vazia.</div>'}
+            </div>
+          </div>
+        `;
+
+        body.querySelectorAll('[data-folder]').forEach(btn => {
+          btn.onclick = () => { currentFolder = btn.dataset.folder; render(); };
+        });
+        body.querySelectorAll('[data-item]').forEach(card => {
+          card.ondblclick = () => {
+            const it = (VFS[currentFolder] || []).find(i => i.name === card.dataset.item);
+            if (it) openVfsItem(it, currentFolder);
+          };
+        });
+        body.querySelectorAll('[data-del]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            moveToTrash(currentFolder, btn.dataset.del, render);
+          };
+        });
+        document.getElementById(`${win.id}-newfolder`).onclick = () => createFolderIn(currentFolder, render);
+        document.getElementById(`${win.id}-newfile`).onclick = () => createTextFileIn(currentFolder, render);
+        const emptyBtn = document.getElementById(`${win.id}-emptytrash`);
+        if (emptyBtn) {
+          emptyBtn.onclick = () => {
+            VFS['Lixeira'] = [];
+            saveVFS();
+            notify('Lixeira esvaziada.', '🗑️');
+            render();
+          };
+        }
+        const sInput = document.getElementById(`${win.id}-search`);
+        sInput.oninput = (e) => { searchQuery = e.target.value; render(); };
+      }
+
+      render();
+    }
+
+    function buildNotepad(win, body) {
+      const initialFile = win.payload && win.payload.file;
+      const initialFolder = (win.payload && win.payload.folder) || 'Documentos';
+      let fileName = initialFile ? initialFile.name : 'Sem_Titulo.txt';
+      let content = initialFile ? (initialFile.content || '') : '';
+
+      body.innerHTML = `
+        <div class="flex items-center justify-between px-3 py-1.5 border-b border-[var(--glass-border)] text-xs bg-black/5">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold">📝 ${fileName}</span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="${win.id}-save" class="px-3 py-1 rounded bg-[var(--accent)] text-white font-medium">💾 Salvar em Documentos</button>
+          </div>
+        </div>
+        <textarea id="${win.id}-area" class="allow-select mono flex-1 w-full p-4 bg-transparent text-xs leading-relaxed resize-none focus:outline-none" placeholder="Digite seu texto aqui...">${content}</textarea>
+      `;
+
+      document.getElementById(`${win.id}-save`).onclick = () => {
+        const text = document.getElementById(`${win.id}-area`).value;
+        openOsModal({
+          title: 'Salvar Arquivo de Texto',
+          placeholder: 'Nome do arquivo...',
+          defaultValue: fileName,
+          confirmText: 'Salvar',
+          onConfirm: (rawName) => {
+            if (!rawName) return;
+            const finalName = rawName.endsWith('.txt') ? rawName : rawName + '.txt';
+            fileName = finalName;
+            VFS[initialFolder] = VFS[initialFolder] || [];
+            const existing = VFS[initialFolder].find(f => f.name === finalName);
+            if (existing) {
+              existing.content = text;
+              existing.size = Math.max(1, Math.ceil(text.length / 1024)) + ' KB';
+            } else {
+              VFS[initialFolder].push({
+                name: finalName,
+                type: 'txt',
+                size: Math.max(1, Math.ceil(text.length / 1024)) + ' KB',
+                content: text
+              });
+            }
+            saveVFS();
+            notify(`"${finalName}" salvo com sucesso!`, '💾');
+          }
+        });
+      };
+    }
+
+    function buildPaint(win, body) {
+      let color = '#38bdf8';
+      let brushSize = 4;
+      let drawing = false;
+
+      body.innerHTML = `
+        <div class="flex items-center gap-2 px-3 py-2 border-b border-[var(--glass-border)] text-xs bg-black/5 flex-wrap">
+          <input id="${win.id}-color" type="color" value="${color}" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+          <label class="flex items-center gap-1.5">Espessura:
+            <input id="${win.id}-size" type="range" min="1" max="24" value="${brushSize}" class="w-20 accent-[var(--accent)]" />
+          </label>
+          <button id="${win.id}-clear" class="px-2.5 py-1 rounded bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]">Limpar</button>
+          <button id="${win.id}-save" class="px-3 py-1 rounded bg-[var(--accent)] text-white font-medium ml-auto">💾 Salvar em Imagens</button>
+        </div>
+        <div class="flex-1 bg-white flex items-center justify-center overflow-hidden">
+          <canvas id="${win.id}-canvas" width="720" height="420" class="w-full h-full cursor-crosshair"></canvas>
+        </div>
+      `;
+
+      const canvas = document.getElementById(`${win.id}-canvas`);
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      document.getElementById(`${win.id}-color`).oninput = (e) => color = e.target.value;
+      document.getElementById(`${win.id}-size`).oninput = (e) => brushSize = Number(e.target.value);
+      document.getElementById(`${win.id}-clear`).onclick = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+      };
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: (e.clientX - rect.left) * (canvas.width / rect.width),
+          y: (e.clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      canvas.onmousedown = (e) => {
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      canvas.onmousemove = (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = brushSize;
+        ctx.lineCap = 'round';
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      window.addEventListener('mouseup', () => drawing = false);
+
+      document.getElementById(`${win.id}-save`).onclick = () => {
+        const name = `Arte_Paint_${Date.now().toString().slice(-4)}.png`;
+        VFS['Imagens'].push({
+          name,
+          type: 'image',
+          size: '42 KB',
+          dataUrl: canvas.toDataURL('image/png'),
+          label: name
+        });
+        saveVFS();
+        notify(`Desenho "${name}" salvo em Imagens!`, '🎨');
+      };
+    }
+
+    function buildPhotos(win, body) {
+      const images = VFS['Imagens'] || [];
+      let idx = 0;
+      if (win.payload && win.payload.file) {
+        const found = images.findIndex(i => i.name === win.payload.file.name);
+        if (found >= 0) idx = found;
+      }
+
+      function render() {
+        const img = images[idx];
+        body.innerHTML = `
+          <div class="flex items-center justify-between px-3 py-2 border-b border-[var(--glass-border)] text-xs bg-black/5">
+            <span class="font-medium">${img ? img.name : 'Nenhuma imagem'}</span>
+            <div class="flex gap-1.5">
+              <button id="${win.id}-prev" class="px-2.5 py-1 rounded bg-[var(--card-bg)]">◀</button>
+              <button id="${win.id}-next" class="px-2.5 py-1 rounded bg-[var(--card-bg)]">▶</button>
+              ${img ? `<button id="${win.id}-wp" class="px-3 py-1 rounded bg-[var(--accent)] text-white">Definir como Papel de Parede</button>` : ''}
+            </div>
+          </div>
+          <div class="flex-1 flex items-center justify-center p-6 bg-black/20">
+            ${img ? (img.dataUrl
+              ? `<img src="${img.dataUrl}" class="max-w-full max-h-full rounded-xl shadow-2xl" />`
+              : `<div class="w-full h-full rounded-xl shadow-2xl flex items-center justify-center text-white text-xl font-bold" style="background:${img.bg}">${img.label}</div>`
+            ) : '<div class="text-xs opacity-60">Nenhuma imagem na pasta Imagens.</div>'}
+          </div>
+        `;
+        document.getElementById(`${win.id}-prev`).onclick = () => { if (images.length) { idx = (idx - 1 + images.length) % images.length; render(); } };
+        document.getElementById(`${win.id}-next`).onclick = () => { if (images.length) { idx = (idx + 1) % images.length; render(); } };
+        const wpBtn = document.getElementById(`${win.id}-wp`);
+        if (wpBtn && img) {
+          wpBtn.onclick = () => {
+            const desk = document.getElementById('desktop');
+            desk.className = 'relative w-screen h-screen overflow-hidden wp-custom transition-all duration-500';
+            if (img.dataUrl) desk.style.backgroundImage = `url('${img.dataUrl}')`;
+            else { desk.style.backgroundImage = ''; desk.style.background = img.bg; }
+            notify('Papel de parede atualizado!', '🖼️');
+          };
+        }
+      }
+      render();
+    }
+
+    function buildStore(win, body) {
+      let query = '';
+      let tab = 'catalog';
+      let statusText = COMMUNITY_API_BASE ? 'Verificando servidor...' : 'Servidor ainda não conectado';
+      let busy = false;
+
+      function setMessage(message, isError = false) {
+        const el = body.querySelector('[data-store-message]');
+        if (el) { el.textContent = message; el.className = 'text-[11px] ' + (isError ? 'text-rose-400' : 'text-emerald-400'); }
+      }
+
+      async function checkServer() {
+        const button = body.querySelector('[data-server-check]');
+        if (button) button.disabled = true;
+        try {
+          await communityRequest('/api/health');
+          statusText = 'Servidor disponível';
+          setMessage('Conexão com o servidor confirmada.');
+        } catch (err) {
+          statusText = COMMUNITY_API_BASE ? 'Servidor indisponível' : 'Servidor ainda não conectado';
+          setMessage(err.message, true);
+        }
+        render();
+      }
+
+      async function loadCatalog() {
+        if (!COMMUNITY_API_BASE) return;
+        try {
+          const data = await communityRequest('/api/apps');
+          communityApps = Array.isArray(data) ? data : (data.apps || []);
+          // Registra os aplicativos da comunidade para que os instalados
+          // reapareçam no Menu Iniciar depois de recarregar o sistema.
+          communityApps.forEach(registerCommunityApp);
+          renderStartMenu();
+          renderDesktopIcons();
+          render();
+        } catch (err) { setMessage(err.message, true); }
+      }
+
+      function appCard(app, local = false) {
+        const appId = local ? app.id : 'community_' + String(app.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+        const installed = installedApps.includes(appId);
+        return `<article class="p-3.5 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0"><span class="text-3xl">${escapeStoreText(app.icon || '📦')}</span><div class="min-w-0">
+            <div class="text-xs font-semibold truncate">${escapeStoreText(app.name || app.title)}</div>
+            <div class="text-[10px] opacity-65">${escapeStoreText(app.category || 'Aplicativo')} • ${local ? 'Incluído no sistema' : 'Comunidade'}</div>
+            <div class="text-[11px] opacity-80 truncate mt-0.5">${escapeStoreText(app.description || app.desc || '')}</div>
+            ${!local ? `<div class="text-[10px] opacity-60 mt-1">Publicado por ${escapeStoreText(app.author_name || 'Usuário')}</div>` : ''}
+          </div></div>
+          <div class="flex flex-col gap-1 shrink-0">${installed
+            ? `<button data-open-community="${escapeStoreText(app.id)}" data-local="${local}" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-medium">Abrir</button>`
+            : `<button data-install-community="${escapeStoreText(app.id)}" data-local="${local}" class="px-3.5 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs font-medium">Obter</button>`}
+          </div></article>`;
+      }
+
+      function render() {
+        const localApps = Object.values(ALL_APPS).filter(a => !a.core && !a.community);
+        const filteredLocal = localApps.filter(a => (a.title + ' ' + a.desc).toLowerCase().includes(query.toLowerCase()));
+        const filteredCommunity = communityApps.filter(a => (a.name + ' ' + (a.description || '')).toLowerCase().includes(query.toLowerCase()));
+        body.innerHTML = `
+          <div class="p-4 border-b border-[var(--glass-border)] bg-gradient-to-r from-blue-600/20 to-cyan-500/20 space-y-3">
+            <div class="flex items-center justify-between gap-3 flex-wrap"><div><div class="text-sm font-bold">Windows 11 Web Edition — Loja Comunitária</div><div class="text-xs opacity-75">Descubra, instale e publique aplicativos HTML.</div></div>
+              <button data-server-check class="px-3 py-1.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs font-semibold">Testar conexão</button></div>
+            <div class="flex gap-2 flex-wrap"><input data-api-url type="url" value="${escapeStoreText(COMMUNITY_API_BASE)}" placeholder="Endereço público do servidor (https://...)" class="allow-select flex-1 min-w-0 px-3 py-2 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" /><button data-save-api class="px-3 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold">Conectar</button></div>
+            <div class="flex items-center justify-between gap-2 flex-wrap"><span class="text-[10px] opacity-70">${escapeStoreText(statusText)}</span><span data-store-message class="text-[11px] opacity-80"></span></div>
+            <div class="flex gap-2 flex-wrap"><button data-tab="catalog" class="px-3 py-1.5 rounded-lg text-xs ${tab==='catalog'?'bg-[var(--accent)] text-white':'bg-[var(--card-bg)]'}">Explorar</button>
+              <button data-tab="publish" class="px-3 py-1.5 rounded-lg text-xs ${tab==='publish'?'bg-[var(--accent)] text-white':'bg-[var(--card-bg)]'}">＋ Publicar aplicativo</button>
+              ${communityUser ? `<button data-tab="mine" class="px-3 py-1.5 rounded-lg text-xs ${tab==='mine'?'bg-[var(--accent)] text-white':'bg-[var(--card-bg)]'}">Meus aplicativos</button>` : ''}
+              <button data-tab="account" class="px-3 py-1.5 rounded-lg text-xs ${tab==='account'?'bg-[var(--accent)] text-white':'bg-[var(--card-bg)]'}">${communityUser ? escapeStoreText(communityUser.username || 'Minha conta') : 'Entrar / Cadastrar'}</button></div>
+            ${tab==='catalog' ? `<input data-store-search type="text" value="${escapeStoreText(query)}" placeholder="Buscar aplicativos..." class="allow-select px-3 py-2 rounded-full bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs w-full focus:outline-none" />` : ''}
+          </div>
+          ${tab==='catalog' ? `<div class="flex-1 p-4 overflow-y-auto space-y-4"><section><div class="text-xs font-semibold mb-2">Aplicativos da comunidade</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${filteredCommunity.length ? filteredCommunity.map(a=>appCard(a,false)).join('') : '<div class="text-xs opacity-60 py-3">Nenhum aplicativo comunitário carregado. Conecte o servidor para ver as publicações.</div>'}</div></section><section><div class="text-xs font-semibold mb-2">Aplicativos incluídos</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${filteredLocal.map(a=>appCard(a,true)).join('')}</div></section></div>` : ''}
+          ${tab==='mine' ? `<div class="flex-1 overflow-y-auto p-5"><div class="max-w-3xl mx-auto space-y-3"><div class="text-sm font-semibold">Meus aplicativos</div><div data-my-apps class="grid grid-cols-1 sm:grid-cols-2 gap-3"><div class="text-xs opacity-60">Carregando suas publicações...</div></div></div></div>` : ''}
+          ${tab==='account' ? `<div class="flex-1 overflow-y-auto p-5"><div class="max-w-md mx-auto space-y-3"><div class="text-sm font-semibold">${communityUser ? 'Sua conta' : 'Entre ou crie sua conta'}</div>${communityUser ? `<div class="text-xs opacity-75">Conectado como ${escapeStoreText(communityUser.username || '')}</div><button data-logout class="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs">Sair da conta</button>` : `<input data-auth-user class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Nome de usuário" /><input data-auth-pass type="password" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Senha" /><div class="flex gap-2"><button data-login class="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs">Entrar</button><button data-register class="px-4 py-2 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs">Criar conta</button></div>`}<div data-store-message class="text-xs opacity-75">${COMMUNITY_API_BASE ? '' : 'A conexão com o servidor será ativada quando a API estiver configurada.'}</div></div></div>` : ''}
+          ${tab==='publish' ? `<div class="flex-1 overflow-y-auto p-5"><form data-publish-form class="max-w-lg mx-auto space-y-3"><div class="text-sm font-semibold">Publicar novo aplicativo</div><p class="text-[11px] opacity-70">Qualquer usuário cadastrado poderá publicar. Os arquivos serão enviados ao servidor e disponibilizados automaticamente após as validações técnicas.</p>
+            <input name="name" required maxlength="60" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Nome do aplicativo" />
+            <input name="description" required maxlength="240" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Descrição" />
+            <input name="category" maxlength="40" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Categoria (ex.: Jogos, Ferramentas)" />
+            <input name="icon" maxlength="8" value="📦" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" placeholder="Ícone" />
+            <input name="file" type="file" required accept=".html,.htm,.zip,text/html,application/zip" class="allow-select w-full p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] text-xs" />
+            <div class="text-[10px] opacity-65">Envie um HTML ou ZIP com index.html. Limite final será aplicado pelo servidor.</div>
+            <button class="px-4 py-2 rounded-lg bg-[var(--accent)] text-white text-xs font-semibold" type="submit">Publicar automaticamente</button><div data-store-message class="text-xs opacity-75"></div></form></div>` : ''}
+        `;
+
+        body.querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); });
+        const minePanel = body.querySelector('[data-my-apps]');
+        if (minePanel) {
+          communityRequest('/api/my/apps').then(items => {
+            const list = Array.isArray(items) ? items : [];
+            minePanel.innerHTML = list.length ? list.map(a => `<article class="p-3 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] space-y-2"><div class="flex items-center gap-2"><span class="text-2xl">${escapeStoreText(a.icon || '📦')}</span><div class="min-w-0"><div class="text-xs font-semibold">${escapeStoreText(a.name)}</div><div class="text-[10px] opacity-65">${escapeStoreText(a.category || 'Geral')}</div></div></div><div class="text-[11px] opacity-75">${escapeStoreText(a.description || '')}</div><div class="flex gap-2"><button data-edit-app="${escapeStoreText(a.id)}" class="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white text-xs">Editar dados</button><button data-delete-app="${escapeStoreText(a.id)}" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs">Excluir</button></div></article>`).join('') : '<div class="text-xs opacity-60">Você ainda não publicou aplicativos.</div>';
+            minePanel.querySelectorAll('[data-edit-app]').forEach(btn => btn.onclick = async () => {
+              const item = list.find(x => String(x.id) === btn.dataset.editApp);
+              if (!item) return;
+              const name = prompt('Nome do aplicativo:', item.name);
+              if (name === null) return;
+              const description = prompt('Descrição:', item.description || '');
+              if (description === null) return;
+              try {
+                await communityRequest('/api/apps/' + encodeURIComponent(item.id), {method:'PUT', body:JSON.stringify({name, description})});
+                setMessage('Dados do aplicativo atualizados.');
+                render();
+              } catch(err) { setMessage(err.message, true); }
+            });
+            minePanel.querySelectorAll('[data-delete-app]').forEach(btn => btn.onclick = async () => {
+              const item = list.find(x => String(x.id) === btn.dataset.deleteApp);
+              if (!item || !confirm('Excluir "' + item.name + '" permanentemente?')) return;
+              try {
+                await communityRequest('/api/apps/' + encodeURIComponent(item.id), {method:'DELETE'});
+                communityApps = communityApps.filter(x => String(x.id) !== String(item.id));
+                setMessage('Aplicativo excluído.');
+                render();
+              } catch(err) { setMessage(err.message, true); }
+            });
+          }).catch(err => { minePanel.innerHTML = `<div class="text-xs text-rose-400">${escapeStoreText(err.message)}</div>`; });
+        }
+        const search = body.querySelector('[data-store-search]');
+        if (search) search.oninput = e => { query = e.target.value; const pos=e.target.selectionStart; render(); const n=body.querySelector('[data-store-search]'); n.focus(); n.setSelectionRange(pos,pos); };
+        const check = body.querySelector('[data-server-check]'); if (check) check.onclick = checkServer;
+        const saveApi = body.querySelector('[data-save-api]');
+        if (saveApi) saveApi.onclick = async () => {
+          const field = body.querySelector('[data-api-url]');
+          let value = (field?.value || '').trim().replace(/\/$/, '');
+          if (!value) {
+            COMMUNITY_API_BASE = '';
+            localStorage.removeItem('w11we_store_api');
+            statusText = 'Servidor ainda não conectado';
+            setMessage('Informe o endereço público do servidor.', true);
+            render();
+            return;
+          }
+          if (!/^https?:\/\//i.test(value)) value = 'https://' + value;
+          try {
+            new URL(value);
+          } catch (_) {
+            setMessage('Endereço do servidor inválido.', true);
+            return;
+          }
+          COMMUNITY_API_BASE = value;
+          localStorage.setItem('w11we_store_api', value);
+          statusText = 'Testando conexão...';
+          render();
+          await checkServer();
+          if (COMMUNITY_API_BASE) await loadCatalog();
+        };
+        body.querySelectorAll('[data-install-community]').forEach(b => b.onclick = () => {
+          const local = b.dataset.local === 'true';
+          const app = local ? ALL_APPS[b.dataset.installCommunity] : communityApps.find(a=>String(a.id)===b.dataset.installCommunity);
+          if (!app) return setMessage('Não foi possível localizar este aplicativo no catálogo.', true);
+          const id = local ? app.id : registerCommunityApp(app);
+          if (!installedApps.includes(id)) installedApps.push(id);
+          saveInstalledApps();
+          renderDesktopIcons();
+          notify('Aplicativo instalado! Ele já está disponível no Menu Iniciar.', '🛍️');
+          render();
+        });
+        body.querySelectorAll('[data-open-community]').forEach(b => b.onclick = () => {
+          const local = b.dataset.local === 'true'; const app = local ? ALL_APPS[b.dataset.openCommunity] : communityApps.find(a=>String(a.id)===b.dataset.openCommunity);
+          if (local) openApp(app.id); else if (app) openCommunityApp(app);
+        });
+        const logout = body.querySelector('[data-logout]'); if (logout) logout.onclick = () => { localStorage.removeItem(COMMUNITY_TOKEN_KEY); localStorage.removeItem(COMMUNITY_USER_KEY); communityUser=null; render(); };
+        const auth = async (mode) => {
+          const username = body.querySelector('[data-auth-user]')?.value; const password = body.querySelector('[data-auth-pass]')?.value;
+          if (!username || !password) return setMessage('Informe usuário e senha.', true);
+          try { const data = await communityRequest('/api/auth/'+mode,{method:'POST',body:JSON.stringify({username,password})});
+            if (data.token) localStorage.setItem(COMMUNITY_TOKEN_KEY,data.token);
+            communityUser = data.user || {username}; localStorage.setItem(COMMUNITY_USER_KEY,JSON.stringify(communityUser)); render();
+          } catch(err) { setMessage(err.message,true); }
+        };
+        const login = body.querySelector('[data-login]'); if(login) login.onclick=()=>auth('login');
+        const register = body.querySelector('[data-register]'); if(register) register.onclick=()=>auth('register');
+        const form = body.querySelector('[data-publish-form]'); if(form) form.onsubmit = async e => {
+          e.preventDefault(); if (!localStorage.getItem(COMMUNITY_TOKEN_KEY)) return setMessage('Entre na sua conta antes de publicar.',true);
+          const file = form.elements.file.files[0]; if(!file) return setMessage('Selecione um arquivo HTML ou ZIP.',true);
+          const allowed = /\.(html?|zip)$/i.test(file.name); if(!allowed) return setMessage('Formato não permitido. Envie HTML ou ZIP.',true);
+          const fd = new FormData(); fd.append('name',form.elements.name.value); fd.append('description',form.elements.description.value); fd.append('category',form.elements.category.value); fd.append('icon',form.elements.icon.value); fd.append('file',file);
+          try { await communityRequest('/api/apps',{method:'POST',body:fd}); setMessage('Aplicativo publicado! Atualizando catálogo...'); tab='catalog'; await loadCatalog(); render(); }
+          catch(err){setMessage(err.message,true);}
+        };
+      }
+      render();
+      if (COMMUNITY_API_BASE) { checkServer(); loadCatalog(); }
+    }
+
+    function buildEdge(win, body) {
+      let tabs = [
+        { title: 'Nova Guia • Edge v5', url: 'edge://start', mode: 'start' }
+      ];
+      let activeIdx = 0;
+
+      if (win.payload && win.payload.url) {
+        tabs = [{ title: win.payload.url, url: win.payload.url, mode: 'web' }];
+      }
+
+      function normalizeUrl(raw) {
+        const val = raw.trim();
+        if (!val || val === 'edge://start') return { url: 'edge://start', mode: 'start' };
+        if (val.startsWith('http://') || val.startsWith('https://')) return { url: val, mode: 'web' };
+        if (val.includes('.') && !val.includes(' ')) return { url: 'https://' + val, mode: 'web' };
+        return { url: 'https://www.bing.com/search?q=' + encodeURIComponent(val), mode: 'web' };
+      }
+
+      function render() {
+        const current = tabs[activeIdx];
+        body.innerHTML = `
+          <div class="flex items-center gap-1 px-2 pt-1.5 bg-black/15 border-b border-[var(--glass-border)] overflow-x-auto">
+            ${tabs.map((t, i) => `
+              <div data-tab="${i}" class="px-3 py-1.5 rounded-t-lg text-xs flex items-center gap-2 cursor-pointer max-w-[170px] ${i === activeIdx ? 'bg-[var(--glass-solid)] font-medium' : 'opacity-70 hover:opacity-100'}">
+                <span class="truncate">${t.title}</span>
+                ${tabs.length > 1 ? `<button data-close-tab="${i}" class="text-[10px] hover:text-rose-400">✕</button>` : ''}
+              </div>
+            `).join('')}
+            <button id="${win.id}-newtab" class="px-2.5 py-1 text-xs rounded hover:bg-[var(--hover-bg)]">+</button>
+          </div>
+          <div class="flex items-center gap-2 px-3 py-2 border-b border-[var(--glass-border)] text-xs bg-black/5">
+            <button id="${win.id}-home" class="px-2 py-1 rounded hover:bg-[var(--hover-bg)]">🏠</button>
+            <input id="${win.id}-url" type="text" value="${current.url}" placeholder="Pesquisar ou digitar endereço web..."
+              class="allow-select flex-1 px-3 py-1.5 rounded-full bg-[var(--card-bg)] border border-[var(--glass-border)] focus:outline-none focus:border-[var(--accent)]" />
+            <button id="${win.id}-go" class="px-3 py-1.5 rounded-full bg-[var(--accent)] text-white font-medium">Ir</button>
+            <button id="${win.id}-pinweb" title="Fixar site na Área de Trabalho" class="px-2.5 py-1.5 rounded-full bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]">+ App</button>
+          </div>
+          <div class="flex-1 overflow-y-auto relative">
+            ${current.mode === 'start' ? `
+              <div class="p-6 max-w-2xl mx-auto space-y-5">
+                <div class="text-center space-y-1">
+                  <div class="text-xl font-bold">Microsoft Edge • Windows 11 Web Edition v5</div>
+                  <div class="text-xs opacity-70">Navegação rápida, abas integradas e suporte a Web Apps</div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  <button data-bookmark="https://www.wikipedia.org" class="p-3 rounded-xl bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--glass-border)] text-center space-y-1">
+                    <div class="text-2xl">📚</div>
+                    <div class="text-xs font-medium">Wikipédia</div>
+                  </button>
+                  <button data-bookmark="https://www.openstreetmap.org" class="p-3 rounded-xl bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--glass-border)] text-center space-y-1">
+                    <div class="text-2xl">🗺️</div>
+                    <div class="text-xs font-medium">Mapas</div>
+                  </button>
+                  <button data-bookmark="https://archive.org" class="p-3 rounded-xl bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--glass-border)] text-center space-y-1">
+                    <div class="text-2xl">🏛️</div>
+                    <div class="text-xs font-medium">Internet Archive</div>
+                  </button>
+                  <button data-bookmark="https://www.bing.com" class="p-3 rounded-xl bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] border border-[var(--glass-border)] text-center space-y-1">
+                    <div class="text-2xl">🔎</div>
+                    <div class="text-xs font-medium">Bing Busca</div>
+                  </button>
+                </div>
+              </div>
+            ` : `
+              <div class="w-full h-full flex flex-col">
+                <div class="px-3 py-1 text-[11px] bg-amber-500/15 border-b border-[var(--glass-border)] flex items-center justify-between">
+                  <span>Carregando: ${current.url}</span>
+                  <a href="${current.url}" target="_blank" rel="noopener" class="underline font-medium">Abrir em nova guia real ↗</a>
+                </div>
+                <iframe src="${current.url}" class="w-full flex-1 border-0 bg-white"></iframe>
+              </div>
+            `}
+          </div>
+        `;
+
+        body.querySelectorAll('[data-tab]').forEach(el => {
+          el.onclick = () => { activeIdx = Number(el.dataset.tab); render(); };
+        });
+        body.querySelectorAll('[data-close-tab]').forEach(btn => {
+          btn.onclick = (e) => {
+            e.stopPropagation();
+            const idx = Number(btn.dataset.closeTab);
+            tabs.splice(idx, 1);
+            activeIdx = Math.max(0, activeIdx - 1);
+            render();
+          };
+        });
+        document.getElementById(`${win.id}-newtab`).onclick = () => {
+          tabs.push({ title: 'Nova Guia • Edge v5', url: 'edge://start', mode: 'start' });
+          activeIdx = tabs.length - 1;
+          render();
+        };
+        document.getElementById(`${win.id}-home`).onclick = () => {
+          tabs[activeIdx] = { title: 'Nova Guia • Edge v5', url: 'edge://start', mode: 'start' };
+          render();
+        };
+        const urlInput = document.getElementById(`${win.id}-url`);
+        const navigate = () => {
+          const res = normalizeUrl(urlInput.value);
+          tabs[activeIdx] = { title: res.mode === 'start' ? 'Nova Guia • Edge v5' : res.url, url: res.url, mode: res.mode };
+          render();
+        };
+        document.getElementById(`${win.id}-go`).onclick = navigate;
+        urlInput.onkeydown = (e) => { if (e.key === 'Enter') navigate(); };
+        body.querySelectorAll('[data-bookmark]').forEach(btn => {
+          btn.onclick = () => {
+            const u = btn.dataset.bookmark;
+            tabs[activeIdx] = { title: u, url: u, mode: 'web' };
+            render();
+          };
+        });
+        document.getElementById(`${win.id}-pinweb`).onclick = () => {
+          if (current.mode === 'start') {
+            notify('Abra um site antes de criar um atalho.', '🌐');
+            return;
+          }
+          openOsModal({
+            title: 'Instalar Site como Web App',
+            placeholder: 'Nome do atalho...',
+            defaultValue: 'Meu_Web_App',
+            confirmText: 'Instalar',
+            onConfirm: (name) => {
+              if (!name) return;
+              VFS['Área de Trabalho'].push({ name, type: 'webapp', size: 'Web App', url: current.url });
+              saveVFS();
+              notify(`Atalho "${name}" criado na Área de Trabalho!`, '🌐');
+            }
+          });
+        };
+      }
+      render();
+    }
+
+    function buildAndroidEmulator(win, body) {
+      let locked = true;
+      let screen = 'home';
+      let messages = [
+        { from: 'Sistema', text: 'Subsistema Android conectado ao Windows 11 Web Edition v5!' }
+      ];
+
+      function render() {
+        body.innerHTML = `
+          <div class="flex-1 bg-neutral-950 p-3 flex items-center justify-center">
+            <div class="w-full h-full max-w-[330px] rounded-[28px] border-4 border-neutral-800 bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-950 text-white flex flex-col overflow-hidden shadow-2xl">
+              <div class="px-5 pt-2.5 pb-1.5 flex items-center justify-between text-[11px] opacity-85">
+                <span>Android 15</span>
+                <div class="w-16 h-3.5 rounded-full bg-black"></div>
+                <span>5G 🔋96%</span>
+              </div>
+
+              ${locked ? `
+                <div class="flex-1 flex flex-col items-center justify-between py-10 px-5 text-center">
+                  <div>
+                    <div class="text-4xl font-light">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</div>
+                    <div class="text-xs opacity-70 mt-1">Toque para desbloquear</div>
+                  </div>
+                  <button id="${win.id}-unlock" class="px-5 py-2.5 rounded-full bg-emerald-500 text-neutral-950 font-semibold text-xs shadow-lg hover:scale-105 transition">
+                    🔓 Desbloquear Aparelho
+                  </button>
+                </div>
+              ` : screen === 'home' ? `
+                <div class="flex-1 p-5 flex flex-col justify-between">
+                  <div class="p-3 rounded-2xl bg-white/10 backdrop-blur text-xs">
+                    <div class="font-semibold">Windows Link Ativo</div>
+                    <div class="text-[11px] opacity-75">Fotos e notas sincronizam direto com o PC.</div>
+                  </div>
+                  <div class="grid grid-cols-3 gap-4 text-center">
+                    <button data-ascreen="msg" class="flex flex-col items-center gap-1">
+                      <span class="w-12 h-12 rounded-2xl bg-sky-500 flex items-center justify-center text-xl shadow">💬</span>
+                      <span class="text-[11px]">Mensagens</span>
+                    </button>
+                    <button data-ascreen="cam" class="flex flex-col items-center gap-1">
+                      <span class="w-12 h-12 rounded-2xl bg-rose-500 flex items-center justify-center text-xl shadow">📷</span>
+                      <span class="text-[11px]">Câmera</span>
+                    </button>
+                    <button data-ascreen="notes" class="flex flex-col items-center gap-1">
+                      <span class="w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-xl shadow">🗒️</span>
+                      <span class="text-[11px]">Notas</span>
+                    </button>
+                  </div>
+                </div>
+              ` : screen === 'msg' ? `
+                <div class="flex-1 p-4 flex flex-col gap-2 overflow-hidden">
+                  <div class="text-xs font-semibold pb-1 border-b border-white/10">💬 Mensagens & Notificações PC</div>
+                  <div class="flex-1 overflow-y-auto space-y-2 text-xs">
+                    ${messages.map(m => `<div class="p-2.5 rounded-xl bg-white/10"><strong>${m.from}:</strong> ${m.text}</div>`).join('')}
+                  </div>
+                  <div class="flex gap-1.5">
+                    <input id="${win.id}-amsg" type="text" placeholder="Enviar para o PC..." class="allow-select flex-1 px-2.5 py-1.5 rounded-lg bg-white/10 text-xs focus:outline-none" />
+                    <button id="${win.id}-sendmsg" class="px-3 py-1.5 rounded-lg bg-emerald-500 text-black font-semibold text-xs">➤</button>
+                  </div>
+                </div>
+              ` : screen === 'cam' ? `
+                <div class="flex-1 p-4 flex flex-col items-center justify-between text-center">
+                  <div class="text-xs font-semibold">📷 Câmera Android</div>
+                  <div class="w-full h-48 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-500 to-cyan-400 flex items-center justify-center text-sm font-bold shadow-inner">
+                    Visor HD Pronto
+                  </div>
+                  <button id="${win.id}-snap" class="w-14 h-14 rounded-full border-4 border-white bg-rose-500 shadow-lg"></button>
+                </div>
+              ` : `
+                <div class="flex-1 p-4 flex flex-col gap-2">
+                  <div class="text-xs font-semibold">🗒️ Sincronizar Nota com Documentos</div>
+                  <textarea id="${win.id}-anote" class="allow-select flex-1 p-2.5 rounded-xl bg-white/10 text-xs resize-none focus:outline-none" placeholder="Escreva uma nota no Android..."></textarea>
+                  <button id="${win.id}-savenote" class="py-2 rounded-xl bg-amber-500 text-black font-semibold text-xs">Enviar para Documentos do PC</button>
+                </div>
+              `}
+
+              <div class="h-10 bg-black/40 flex items-center justify-around text-xs">
+                <button id="${win.id}-aback" class="px-3 py-1 opacity-80 hover:opacity-100">◀</button>
+                <button id="${win.id}-ahome" class="px-3 py-1 opacity-80 hover:opacity-100">●</button>
+                <button id="${win.id}-alock" class="px-3 py-1 opacity-80 hover:opacity-100">🔒</button>
+              </div>
+            </div>
+          </div>
+        `;
+
+        const unlockBtn = document.getElementById(`${win.id}-unlock`);
+        if (unlockBtn) unlockBtn.onclick = () => { locked = false; screen = 'home'; render(); };
+
+        body.querySelectorAll('[data-ascreen]').forEach(btn => {
+          btn.onclick = () => { screen = btn.dataset.ascreen; render(); };
+        });
+
+        const sendBtn = document.getElementById(`${win.id}-sendmsg`);
+        if (sendBtn) {
+          sendBtn.onclick = () => {
+            const inp = document.getElementById(`${win.id}-amsg`);
+            const val = inp.value.trim();
+            if (!val) return;
+            messages.push({ from: 'Você', text: val });
+            notify(`Android: ${val}`, '📱');
+            render();
+          };
+        }
+
+        const snapBtn = document.getElementById(`${win.id}-snap`);
+        if (snapBtn) {
+          snapBtn.onclick = () => {
+            const name = `Foto_Android_${Date.now().toString().slice(-4)}.svg`;
+            VFS['Imagens'].push({
+              name,
+              type: 'image',
+              size: '24 KB',
+              bg: 'linear-gradient(135deg, #10b981, #06b6d4, #3b82f6)',
+              label: name
+            });
+            saveVFS();
+            notify(`Foto "${name}" enviada do Android para Imagens!`, '📷');
+          };
+        }
+
+        const saveNoteBtn = document.getElementById(`${win.id}-savenote`);
+        if (saveNoteBtn) {
+          saveNoteBtn.onclick = () => {
+            const txt = document.getElementById(`${win.id}-anote`).value.trim();
+            if (!txt) return;
+            const name = `Nota_Android_${Date.now().toString().slice(-4)}.txt`;
+            VFS['Documentos'].push({ name, type: 'txt', size: '1 KB', content: txt });
+            saveVFS();
+            notify(`Nota "${name}" salva em Documentos!`, '📱');
+            screen = 'home';
+            render();
+          };
+        }
+
+        document.getElementById(`${win.id}-aback`).onclick = () => { if (!locked) { screen = 'home'; render(); } };
+        document.getElementById(`${win.id}-ahome`).onclick = () => { if (!locked) { screen = 'home'; render(); } };
+        document.getElementById(`${win.id}-alock`).onclick = () => { locked = true; render(); };
+      }
+      render();
+    }
+
+    function buildTerminal(win, body) {
+      let cwd = 'Documentos';
+      body.innerHTML = `
+        <div id="${win.id}-out" class="allow-select mono flex-1 p-3 bg-neutral-950 text-emerald-400 text-xs overflow-y-auto space-y-1 leading-relaxed">
+          <div>Windows 11 Web Edition PowerShell [Versão 5.0]</div>
+          <div class="opacity-75">Digite "help" para ver os comandos disponíveis.</div>
+        </div>
+        <div class="flex items-center gap-2 px-3 py-2 bg-neutral-900 border-t border-white/10 text-xs mono text-emerald-300">
+          <span id="${win.id}-prompt">PS C:\\${cwd}&gt;</span>
+          <input id="${win.id}-in" type="text" class="allow-select mono flex-1 bg-transparent text-white focus:outline-none" autofocus />
+        </div>
+      `;
+
+      const out = document.getElementById(`${win.id}-out`);
+      const inp = document.getElementById(`${win.id}-in`);
+      const promptEl = document.getElementById(`${win.id}-prompt`);
+
+      const print = (txt) => {
+        const d = document.createElement('div');
+        d.textContent = txt;
+        out.appendChild(d);
+        out.scrollTop = out.scrollHeight;
+      };
+
+      inp.onkeydown = (e) => {
+        if (e.key !== 'Enter') return;
+        const cmdLine = inp.value.trim();
+        inp.value = '';
+        print(`PS C:\\${cwd}> ${cmdLine}`);
+        if (!cmdLine) return;
+
+        const [cmd, ...args] = cmdLine.split(' ');
+        const argStr = args.join(' ');
+
+        if (cmd === 'help') {
+          print('Comandos: help, ls, cd <pasta>, mkdir <nome>, touch <arquivo>, cat <arquivo>, open <app>, neofetch, cls');
+        } else if (cmd === 'cls' || cmd === 'clear') {
+          out.innerHTML = '';
+        } else if (cmd === 'ls' || cmd === 'dir') {
+          const list = (VFS[cwd] || []).map(i => `${i.type === 'folder' ? '[DIR]' : '[ARQ]'} ${i.name}`);
+          print(list.length ? list.join('   ') : '(pasta vazia)');
+        } else if (cmd === 'cd') {
+          const target = Object.keys(VFS).find(k => k.toLowerCase() === argStr.toLowerCase());
+          if (target) { cwd = target; promptEl.textContent = `PS C:\\${cwd}>`; }
+          else print(`Pasta não encontrada. Disponíveis: ${Object.keys(VFS).join(', ')}`);
+        } else if (cmd === 'mkdir' && argStr) {
+          VFS[cwd].push({ name: argStr, type: 'folder', size: 'Pasta' });
+          saveVFS();
+          print(`Pasta "${argStr}" criada.`);
+        } else if (cmd === 'touch' && argStr) {
+          VFS[cwd].push({ name: argStr, type: 'txt', size: '1 KB', content: '' });
+          saveVFS();
+          print(`Arquivo "${argStr}" criado.`);
+        } else if (cmd === 'cat' && argStr) {
+          const f = (VFS[cwd] || []).find(i => i.name.toLowerCase() === argStr.toLowerCase());
+          print(f ? (f.content || '(arquivo vazio)') : 'Arquivo não encontrado.');
+        } else if (cmd === 'open' && argStr) {
+          const found = Object.keys(ALL_APPS).find(k => k.toLowerCase() === argStr.toLowerCase());
+          if (found) { openApp(found); print(`Abrindo ${ALL_APPS[found].title}...`); }
+          else print(`Apps disponíveis: ${Object.keys(ALL_APPS).join(', ')}`);
+        } else if (cmd === 'neofetch') {
+          print('OS: Windows 11 Web Edition v5 | Kernel: WebEngine HTML5 | Subsistema: Android 15');
+        } else {
+          print(`Comando desconhecido: "${cmd}". Digite "help".`);
+        }
+      };
+    }
+
+    function buildCalculator(win, body) {
+      let expr = '';
+      const keys = ['C', '(', ')', '/', '7', '8', '9', '*', '4', '5', '6', '-', '1', '2', '3', '+', '0', '.', '⌫', '='];
+
+      body.innerHTML = `
+        <div class="p-4 flex-1 flex flex-col gap-3">
+          <div id="${win.id}-disp" class="p-3 rounded-xl bg-black/20 text-right text-2xl font-semibold mono overflow-x-auto">0</div>
+          <div class="grid grid-cols-4 gap-2 flex-1">
+            ${keys.map(k => `
+              <button data-k="${k}" class="rounded-lg font-semibold text-sm ${k === '=' ? 'bg-[var(--accent)] text-white' : 'bg-[var(--card-bg)] hover:bg-[var(--hover-bg)]'}">${k}</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      const disp = document.getElementById(`${win.id}-disp`);
+      body.querySelectorAll('[data-k]').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.k;
+          if (k === 'C') expr = '';
+          else if (k === '⌫') expr = expr.slice(0, -1);
+          else if (k === '=') {
+            try {
+              if (/^[0-9+\-*/().\s]+$/.test(expr)) {
+                expr = String(Function('"use strict";return (' + expr + ')')());
+              }
+            } catch (e) { expr = 'Erro'; }
+          } else {
+            if (expr === 'Erro') expr = '';
+            expr += k;
+          }
+          disp.textContent = expr || '0';
+        };
+      });
+    }
+
+    function buildSettings(win, body) {
+      body.innerHTML = `
+        <div class="p-5 overflow-y-auto space-y-5 text-xs">
+          <div>
+            <div class="text-base font-bold">Configurações do Sistema</div>
+            <div class="opacity-70">Windows 11 Web Edition v5 • Personalização e Armazenamento</div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] space-y-3">
+            <div class="font-semibold">Tema e Cores</div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleTheme()" class="px-3 py-1.5 rounded-lg bg-[var(--accent)] text-white font-medium">Alternar Claro / Escuro</button>
+              <button onclick="setAccentColor('#0067c0')" class="w-7 h-7 rounded-full bg-[#0067c0] border border-white/40"></button>
+              <button onclick="setAccentColor('#10b981')" class="w-7 h-7 rounded-full bg-[#10b981] border border-white/40"></button>
+              <button onclick="setAccentColor('#e11d48')" class="w-7 h-7 rounded-full bg-[#e11d48] border border-white/40"></button>
+              <button onclick="setAccentColor('#8b5cf6')" class="w-7 h-7 rounded-full bg-[#8b5cf6] border border-white/40"></button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] space-y-3">
+            <div class="font-semibold">Papel de Parede</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="setWallpaper('wp-bloom-dark')" class="p-2 rounded-lg border border-[var(--glass-border)] wp-bloom-dark text-white font-medium">Bloom Escuro</button>
+              <button onclick="setWallpaper('wp-bloom-light')" class="p-2 rounded-lg border border-[var(--glass-border)] wp-bloom-light text-slate-900 font-medium">Bloom Claro</button>
+              <button onclick="setWallpaper('wp-sunset')" class="p-2 rounded-lg border border-[var(--glass-border)] wp-sunset text-white font-medium">Entardecer</button>
+              <button onclick="setWallpaper('wp-emerald')" class="p-2 rounded-lg border border-[var(--glass-border)] wp-emerald text-white font-medium">Esmeralda</button>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-[var(--card-bg)] border border-[var(--glass-border)] flex items-center justify-between">
+            <div>
+              <div class="font-semibold">Restaurar Padrões de Fábrica</div>
+              <div class="opacity-70">Limpa arquivos e aplicativos salvos localmente</div>
+            </div>
+            <button onclick="resetSystemStorage()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-medium">Resetar Dados</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function buildTaskManager(win, body) {
+      function render() {
+        const activeWins = windows.filter(w => !w.closed);
+        body.innerHTML = `
+          <div class="p-3 border-b border-[var(--glass-border)] flex items-center justify-between text-xs bg-black/5">
+            <span class="font-semibold">Processos Ativos (${activeWins.length})</span>
+            <button id="${win.id}-refresh" class="px-2.5 py-1 rounded bg-[var(--card-bg)]">Atualizar</button>
+          </div>
+          <div class="flex-1 overflow-y-auto p-3 space-y-1.5 text-xs">
+            ${activeWins.map(w => `
+              <div class="p-2.5 rounded-lg bg-[var(--card-bg)] border border-[var(--glass-border)] flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <span>${w.icon}</span>
+                  <span class="font-medium">${w.title}</span>
+                  <span class="text-[10px] opacity-60">(Desktop ${w.desktop})</span>
+                </div>
+                <button data-kill="${w.id}" class="px-2.5 py-1 rounded bg-rose-600 text-white text-[11px]">Finalizar Tarefa</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+        document.getElementById(`${win.id}-refresh`).onclick = render;
+        body.querySelectorAll('[data-kill]').forEach(btn => {
+          btn.onclick = () => { closeWindow(btn.dataset.kill); render(); };
+        });
+      }
+      render();
+    }
+
+    function buildMusicPlayer(win, body) {
+      const tracks = VFS['Músicas'] || [];
+      let currentTrack = (win.payload && win.payload.file) || tracks[0] || { name: 'Synth_Pad.wav', freq: 261.63 };
+
+      body.innerHTML = `
+        <div class="flex-1 p-5 flex flex-col items-center justify-between text-center">
+          <div class="w-24 h-24 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-400 flex items-center justify-center text-4xl shadow-xl">🎵</div>
+          <div>
+            <div id="${win.id}-tname" class="text-sm font-bold">${currentTrack.name}</div>
+            <div class="text-xs opacity-70">Sintetizador Web Audio • Windows 11 Web Edition</div>
+          </div>
+          <div class="flex gap-2">
+            <button id="${win.id}-play" class="px-4 py-2 rounded-full bg-[var(--accent)] text-white text-xs font-semibold">▶ Tocar Acorde</button>
+          </div>
+          <div class="w-full space-y-1 text-left text-xs">
+            ${tracks.map((t, i) => `
+              <button data-tidx="${i}" class="w-full p-2 rounded-lg bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] flex justify-between">
+                <span>🎵 ${t.name}</span>
+                <span class="opacity-60">${t.size || ''}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      body.querySelectorAll('[data-tidx]').forEach(btn => {
+        btn.onclick = () => {
+          currentTrack = tracks[Number(btn.dataset.tidx)];
+          document.getElementById(`${win.id}-tname`).textContent = currentTrack.name;
+        };
+      });
+
+      document.getElementById(`${win.id}-play`).onclick = () => {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const base = currentTrack.freq || 261.63;
+          [base, base * 1.25, base * 1.5].forEach(f => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = f;
+            gain.gain.setValueAtTime(0.08 * masterVolume, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.1);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + 1.1);
+          });
+        } catch (e) {}
+      };
+    }
+
+    function buildCodeStudio(win, body) {
+      const sample = `<!DOCTYPE html>\n<html>\n<body style="font-family:sans-serif;background:#0f172a;color:#38bdf8;display:flex;align-items:center;justify-content:center;height:100vh;margin:0">\n  <h2>Olá do Code Studio v5!</h2>\n</body>\n</html>`;
+      body.innerHTML = `
+        <div class="flex items-center justify-between px-3 py-1.5 border-b border-[var(--glass-border)] text-xs bg-black/5">
+          <span class="font-semibold">⚡ Editor HTML ao Vivo</span>
+          <button id="${win.id}-run" class="px-3 py-1 rounded bg-emerald-600 text-white font-medium">▶ Executar Preview</button>
+        </div>
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-2 overflow-hidden">
+          <textarea id="${win.id}-code" class="allow-select mono p-3 bg-neutral-950 text-sky-300 text-xs resize-none focus:outline-none border-r border-[var(--glass-border)]">${sample}</textarea>
+          <iframe id="${win.id}-prev" class="w-full h-full bg-white border-0"></iframe>
+        </div>
+      `;
+      const run = () => {
+        document.getElementById(`${win.id}-prev`).srcdoc = document.getElementById(`${win.id}-code`).value;
+      };
+      document.getElementById(`${win.id}-run`).onclick = run;
+      run();
+    }
+
+    function buildSnakeGame(win, body) {
+      body.innerHTML = `
+        <div class="flex-1 p-4 flex flex-col items-center justify-center gap-3">
+          <div class="flex items-center justify-between w-full max-w-[320px] text-xs">
+            <span>Pontuação: <strong id="${win.id}-score">0</strong></span>
+            <button id="${win.id}-restart" class="px-2.5 py-1 rounded bg-[var(--accent)] text-white">Reiniciar</button>
+          </div>
+          <canvas id="${win.id}-cv" width="320" height="320" class="rounded-xl bg-neutral-950 border border-[var(--glass-border)]"></canvas>
+          <div class="grid grid-cols-3 gap-1.5 w-36 text-xs">
+            <div></div><button data-dir="U" class="p-2 rounded bg-[var(--card-bg)]">▲</button><div></div>
+            <button data-dir="L" class="p-2 rounded bg-[var(--card-bg)]">◀</button>
+            <button data-dir="D" class="p-2 rounded bg-[var(--card-bg)]">▼</button>
+            <button data-dir="R" class="p-2 rounded bg-[var(--card-bg)]">▶</button>
+          </div>
+        </div>
+      `;
+
+      const cv = document.getElementById(`${win.id}-cv`);
+      const ctx = cv.getContext('2d');
+      let snake = [{ x: 8, y: 8 }];
+      let dir = { x: 1, y: 0 };
+      let food = { x: 12, y: 8 };
+      let score = 0;
+
+      const reset = () => {
+        snake = [{ x: 8, y: 8 }];
+        dir = { x: 1, y: 0 };
+        food = { x: 12, y: 8 };
+        score = 0;
+        document.getElementById(`${win.id}-score`).textContent = '0';
+      };
+
+      const setDir = (d) => {
+        if (d === 'U' && dir.y === 0) dir = { x: 0, y: -1 };
+        if (d === 'D' && dir.y === 0) dir = { x: 0, y: 1 };
+        if (d === 'L' && dir.x === 0) dir = { x: -1, y: 0 };
+        if (d === 'R' && dir.x === 0) dir = { x: 1, y: 0 };
+      };
+
+      body.querySelectorAll('[data-dir]').forEach(b => b.onclick = () => setDir(b.dataset.dir));
+      document.getElementById(`${win.id}-restart`).onclick = reset;
+
+      const timer = setInterval(() => {
+        if (win.closed) { clearInterval(timer); return; }
+        const head = { x: (snake[0].x + dir.x + 16) % 16, y: (snake[0].y + dir.y + 16) % 16 };
+        if (snake.some(s => s.x === head.x && s.y === head.y)) { reset(); return; }
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          document.getElementById(`${win.id}-score`).textContent = String(score);
+          food = { x: Math.floor(Math.random() * 16), y: Math.floor(Math.random() * 16) };
+        } else {
+          snake.pop();
+        }
+        ctx.fillStyle = '#09090b';
+        ctx.fillRect(0, 0, 320, 320);
+        ctx.fillStyle = '#f43f5e';
+        ctx.fillRect(food.x * 20 + 2, food.y * 20 + 2, 16, 16);
+        ctx.fillStyle = '#38bdf8';
+        snake.forEach(s => ctx.fillRect(s.x * 20 + 1, s.y * 20 + 1, 18, 18));
+      }, 150);
+    }
+
+    function buildTetrisGame(win, body) {
+      body.innerHTML = `
+        <div class="flex-1 p-5 flex flex-col items-center justify-center gap-3 text-center">
+          <div class="text-sm font-bold">🧱 Blocos Neon</div>
+          <div class="text-xs opacity-75">Clique nas peças para pontuar no modo rápido!</div>
+          <div id="${win.id}-grid" class="grid grid-cols-5 gap-1.5 w-60"></div>
+          <div class="text-xs">Pontos: <strong id="${win.id}-pts">0</strong></div>
+        </div>
+      `;
+      let pts = 0;
+      const grid = document.getElementById(`${win.id}-grid`);
+      const renderGrid = () => {
+        grid.innerHTML = Array.from({ length: 25 }).map((_, i) => {
+          const active = Math.random() > 0.55;
+          return `<button data-i="${i}" class="h-10 rounded ${active ? 'bg-sky-500' : 'bg-[var(--card-bg)]'}"></button>`;
+        }).join('');
+        grid.querySelectorAll('button').forEach(b => {
+          b.onclick = () => {
+            if (b.classList.contains('bg-sky-500')) {
+              pts += 15;
+              document.getElementById(`${win.id}-pts`).textContent = String(pts);
+              renderGrid();
+            }
+          };
+        });
+      };
+      renderGrid();
+    }
+
+    function buildMinesweeperGame(win, body) {
+      const mines = new Set([2, 7, 13, 19, 22]);
+      body.innerHTML = `
+        <div class="flex-1 p-5 flex flex-col items-center justify-center gap-3">
+          <div class="text-xs font-semibold">💣 Campo Minado 5x5</div>
+          <div class="grid grid-cols-5 gap-1.5">
+            ${Array.from({ length: 25 }).map((_, i) => `
+              <button data-cell="${i}" class="w-11 h-11 rounded-lg bg-[var(--card-bg)] hover:bg-[var(--hover-bg)] font-bold text-xs">?</button>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      body.querySelectorAll('[data-cell]').forEach(btn => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.cell);
+          if (mines.has(idx)) {
+            btn.textContent = '💥';
+            btn.classList.add('bg-rose-600', 'text-white');
+            notify('Você encontrou uma mina!', '💣');
+          } else {
+            btn.textContent = '✓';
+            btn.classList.add('bg-emerald-600', 'text-white');
+          }
+        };
+      });
+    }
+
+    function buildConverterApp(win, body) {
+      body.innerHTML = `
+        <div class="p-5 space-y-4 text-xs">
+          <div class="text-sm font-bold">📐 Conversor Rápido (BRL ↔ USD / °C ↔ °F)</div>
+          <div class="p-3.5 rounded-xl bg-[var(--card-bg)] space-y-2">
+            <label class="block font-medium">Reais (BRL) para Dólar (USD @ 5,42):</label>
+            <input id="${win.id}-brl" type="number" value="100" class="allow-select w-full px-3 py-1.5 rounded bg-black/15 border border-[var(--glass-border)]" />
+            <div id="${win.id}-usd" class="font-semibold text-emerald-400">US$ 18,45</div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[var(--card-bg)] space-y-2">
+            <label class="block font-medium">Celsius (°C) para Fahrenheit (°F):</label>
+            <input id="${win.id}-cel" type="number" value="26" class="allow-select w-full px-3 py-1.5 rounded bg-black/15 border border-[var(--glass-border)]" />
+            <div id="${win.id}-fah" class="font-semibold text-sky-400">78,8 °F</div>
+          </div>
+        </div>
+      `;
+      document.getElementById(`${win.id}-brl`).oninput = (e) => {
+        const v = Number(e.target.value || 0);
+        document.getElementById(`${win.id}-usd`).textContent = `US$ ${(v / 5.42).toFixed(2)}`;
+      };
+      document.getElementById(`${win.id}-cel`).oninput = (e) => {
+        const c = Number(e.target.value || 0);
+        document.getElementById(`${win.id}-fah`).textContent = `${((c * 9 / 5) + 32).toFixed(1)} °F`;
+      };
+    }
+
+    // =========================================================================
+    // SEÇÃO 7: CONTROLES DO SISTEMA, WIDGETS E RELÓGIO
+    // =========================================================================
+    function toggleWidgets() {
+      document.getElementById('widgets-drawer').classList.toggle('drawer-hidden');
+    }
+
+    function renderWidgetTodos() {
+      const list = document.getElementById('widget-todo-list');
+      const count = document.getElementById('widget-todo-count');
+      if (!list || !count) return;
+      const pending = widgetTodos.filter(t => !t.done).length;
+      count.textContent = `${pending} pendente(s)`;
+      list.innerHTML = widgetTodos.map((t, idx) => `
+        <div class="flex items-center justify-between gap-2 p-1.5 rounded bg-black/10">
+          <button onclick="toggleTodo(${idx})" class="text-left flex-1 truncate ${t.done ? 'line-through opacity-55' : ''}">
+            ${t.done ? '☑' : '☐'} ${t.text}
+          </button>
+          <button onclick="removeTodo(${idx})" class="text-[10px] opacity-65 hover:text-rose-400">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addWidgetTodo() {
+      const inp = document.getElementById('widget-todo-input');
+      const val = inp.value.trim();
+      if (!val) return;
+      widgetTodos.push({ text: val, done: false });
+      inp.value = '';
+      saveTodos();
+    }
+
+    function toggleTodo(idx) {
+      if (widgetTodos[idx]) {
+        widgetTodos[idx].done = !widgetTodos[idx].done;
+        saveTodos();
+      }
+    }
+
+    function removeTodo(idx) {
+      widgetTodos.splice(idx, 1);
+      saveTodos();
+    }
+
+    function closeAllFlyouts() {
+      ['start-menu', 'taskview-flyout', 'quick-settings', 'calendar-flyout'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('flyout-hidden');
+      });
+    }
+
+    function toggleFlyout(id, focusSearch = false) {
+      const target = document.getElementById(id);
+      if (!target) return;
+      const isHidden = target.classList.contains('flyout-hidden');
+      closeAllFlyouts();
+      if (isHidden) {
+        target.classList.remove('flyout-hidden');
+        if (focusSearch) {
+          const inp = document.getElementById('start-search');
+          if (inp) setTimeout(() => inp.focus(), 50);
+        }
+      }
+    }
+
+    function toggleQuickTile(id) {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      const active = btn.classList.toggle('active');
+      btn.classList.toggle('bg-[var(--accent)]', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('bg-[var(--card-bg)]', !active);
+    }
+
+    function toggleNightLight() {
+      toggleQuickTile('qs-night');
+      const active = document.getElementById('qs-night').classList.contains('active');
+      document.getElementById('nightlight-overlay').style.opacity = active ? '1' : '0';
+    }
+
+    function setBrightness(val) {
+      document.getElementById('brightness-val').textContent = val + '%';
+      document.getElementById('brightness-overlay').style.opacity = String((100 - val) / 100);
+    }
+
+    function setVolume(val) {
+      masterVolume = Number(val) / 100;
+      document.getElementById('volume-val').textContent = val + '%';
+      const icon = val == 0 ? '🔇' : (val < 50 ? '🔉' : '🔊');
+      document.getElementById('vol-icon').textContent = icon;
+      document.getElementById('tray-vol-icon').textContent = icon;
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark-theme');
+      document.getElementById('qs-theme-icon').textContent = isDark ? '🌙' : '☀️';
+      document.getElementById('qs-theme-label').textContent = isDark ? 'Modo Escuro' : 'Modo Claro';
+    }
+
+    function setAccentColor(hex) {
+      document.documentElement.style.setProperty('--accent', hex);
+    }
+
+    function setWallpaper(cls) {
+      const desk = document.getElementById('desktop');
+      desk.style.backgroundImage = '';
+      desk.style.background = '';
+      desk.className = `relative w-screen h-screen overflow-hidden ${cls} transition-all duration-500`;
+    }
+
+    function takeScreenshot() {
+      const name = `Captura_Tela_${Date.now().toString().slice(-4)}.svg`;
+      VFS['Imagens'].push({
+        name,
+        type: 'image',
+        size: '32 KB',
+        bg: 'linear-gradient(135deg, #0f172a, #2563eb, #38bdf8)',
+        label: name
+      });
+      saveVFS();
+      notify(`Captura "${name}" salva em Imagens!`, '📸');
+    }
+
+    function resetSystemStorage() {
+      localStorage.removeItem(STORAGE_KEY_VFS);
+      localStorage.removeItem(STORAGE_KEY_INSTALLED);
+      localStorage.removeItem(STORAGE_KEY_TODOS);
+      VFS = JSON.parse(JSON.stringify(DEFAULT_VFS));
+      installedApps = [];
+      widgetTodos = [{ text: 'Explorar o Windows 11 Web Edition v5', done: false }];
+      saveVFS();
+      saveInstalledApps();
+      saveTodos();
+      notify('Sistema restaurado para o padrão v5!', '🔄');
+    }
+
+    function triggerRestartEffect() {
+      closeAllFlyouts();
+      notify('Reiniciando sessão do Windows 11 Web Edition v5...', '⏻');
+      setTimeout(() => location.reload(), 900);
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('tray-time').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      document.getElementById('tray-date').textContent = now.toLocaleDateString('pt-BR');
+      const full = document.getElementById('cal-full-date');
+      if (full) full.textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById('cal-days-grid');
+      if (!grid) return;
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const today = now.getDate();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += '<div></div>';
+      for (let d = 1; d <= daysInMonth; d++) {
+        const isToday = d === today;
+        html += `<div class="py-1 rounded-full ${isToday ? 'bg-[var(--accent)] text-white font-bold' : 'opacity-80'}">${d}</div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    // =========================================================================
+    // SEÇÃO 8: INICIALIZAÇÃO DO SISTEMA
+    // =========================================================================
+    window.onload = () => {
+      renderDesktopIcons();
+      renderStartMenu();
+      renderTaskbar();
+      renderWidgetTodos();
+      updateClock();
+      renderCalendar();
+      setInterval(updateClock, 1000);
+
+      const desk = document.getElementById('desktop');
+      desk.addEventListener('click', (e) => {
+        if (!e.target.closest('.flyout-panel') && !e.target.closest('#taskbar') && !e.target.closest('#widgets-drawer')) {
+          closeAllFlyouts();
+        }
+        if (!e.target.closest('#context-menu')) {
+          document.getElementById('context-menu').classList.add('hidden');
+        }
+        if (e.target === desk || e.target.id === 'desktop-icons') {
+          document.querySelectorAll('.desktop-icon').forEach(i => i.classList.remove('selected'));
+        }
+      });
+
+      desk.addEventListener('contextmenu', (e) => {
+        if (e.target.closest('.window-frame') || e.target.closest('.desktop-icon')) return;
+        e.preventDefault();
+        showContextMenu(e.clientX, e.clientY, [
+          { label: '📁 Nova Pasta', action: () => createFolderIn('Área de Trabalho') },
+          { label: '📝 Novo Documento de Texto', action: () => createTextFileIn('Área de Trabalho') },
+          { label: '📱 Abrir Subsistema Android', action: () => openApp('android') },
+          { label: '🛍️ Abrir Windows 11 Web Edition', action: () => openApp('store') },
+          { label: '⚙️ Personalizar', action: () => openApp('settings') }
+        ]);
+      });
+
+      setTimeout(() => {
+        openApp('edge');
+      }, 250);
+    };
+  </script>
+</body>
+</html>
